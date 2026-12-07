@@ -22,9 +22,7 @@ const AboutUs = () => {
 
   const stats = [
     { number: '120+', label: 'Parishes' },
-    { number: '85', label: 'Priests' },
-    { number: '40+', label: 'Schools' },
-    { number: '15', label: 'Deaneries' },
+    
   ];
 
   const values = [
@@ -37,7 +35,7 @@ const AboutUs = () => {
   const timeline = [
     { year: '1953', event: 'Archdiocese of Harare established' },
     { year: '1960s–70s', event: 'Expansion of parishes, schools, and social services' },
-    { year: '1980s', event: 'Post-independence growth and renewal' },
+    { year: '1900s', event: 'Post-independence growth and renewal' },
     { year: 'Today', event: '120+ parishes serving communities across Zimbabwe' },
   ];
 
@@ -51,7 +49,7 @@ const AboutUs = () => {
               <Badge bg="warning" text="dark" className="mb-3">Archdiocese of Harare</Badge>
               <h1 className="display-4 fw-bold">About Us</h1>
               <p className="lead text-white-50">
-                A living Church rooted in faith, serving Zimbabwe with love and dedication since 1953.
+                A living Church rooted in faith, serving Malawi with love and dedication since 1953.
               </p>
               <div className="mt-4">
                 <Button variant="warning" className="me-3 fw-bold">Learn More <FaArrowRight className="ms-2" /></Button>
