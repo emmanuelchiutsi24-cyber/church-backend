@@ -99,3 +99,47 @@
 2026-12-09T13:54:24.650+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
 2026-12-09T13:54:33.561+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
 2026-12-09T13:54:33.685+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-09T14:02:55.818+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-09T14:02:55.839+02:00  INFO 20564 --- [church-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-09T14:02:55.870+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T14:02:55.881+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-09T14:02:55.895+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-09T14:03:23.707+02:00  INFO 21884 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Starting ChurchBackendApplication using Java 25.0.3 with PID 21884 (C:\Users\Davison Fero\Desktop\church-backend\target\classes started by Davison Fero in C:\Users\Davison Fero\Desktop\church-backend)
+2026-12-09T14:03:23.710+02:00  INFO 21884 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T14:03:24.505+02:00  INFO 21884 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-09T14:03:24.618+02:00  INFO 21884 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 103 ms. Found 15 JPA repository interfaces.
+2026-12-09T14:03:25.262+02:00  INFO 21884 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-09T14:03:25.282+02:00  INFO 21884 --- [church-backend] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-09T14:03:25.283+02:00  INFO 21884 --- [church-backend] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-09T14:03:25.409+02:00  INFO 21884 --- [church-backend] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1638 ms
+2026-12-09T14:03:25.654+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-09T14:03:25.759+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-09T14:03:26.281+02:00  INFO 21884 --- [church-backend] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-09T14:03:26.328+02:00  INFO 21884 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-09T14:03:26.522+02:00  INFO 21884 --- [church-backend] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.sqlite.jdbc4.JDBC4Connection@2e40fdbd
+2026-12-09T14:03:26.527+02:00  INFO 21884 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-09T14:03:26.616+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:sqlite:church.db]
+	Database driver: SQLite JDBC
+	Database dialect: SQLiteDialect
+	Database version: 3.53.2
+	Default catalog/schema: undefined/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: SERIALIZABLE [default SERIALIZABLE]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-09T14:03:27.931+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-09T14:03:27.982+02:00  INFO 21884 --- [church-backend] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T14:03:28.064+02:00  INFO 21884 --- [church-backend] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-09T14:03:29.329+02:00  INFO 21884 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-09T14:03:29.334+02:00  INFO 21884 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Started ChurchBackendApplication in 6.15 seconds (process running for 6.603)
+2026-12-09T14:03:40.435+02:00  INFO 21884 --- [church-backend] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-09T14:03:40.437+02:00  INFO 21884 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-09T14:03:40.441+02:00  INFO 21884 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-12-09T14:05:45.612+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-09T14:05:45.649+02:00  INFO 21884 --- [church-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-09T14:05:45.657+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T14:05:45.661+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-09T14:05:45.664+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
