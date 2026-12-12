@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import apiClient from "../../utils/axiosConfig";
 import {
   Card,
   Form,
@@ -10,7 +10,7 @@ import {
   Alert,
 } from "react-bootstrap";
 
-const API_URL = "http://localhost:8080/api/deaneries";
+const API_URL = "/deaneries";
 
 function Deaneries() {
   // 1. Updated to match the API's expected POST/PUT body
@@ -18,7 +18,7 @@ function Deaneries() {
     name: "",
     description: "",
     territory: "",
-    archdioceseId: 1, // Defaulting to 1 based on your API example
+    archdioceseId: 1,
     status: "ACTIVE",
     deanId: null,
     viceDeanId: null,
@@ -30,9 +30,9 @@ function Deaneries() {
   const [message, setMessage] = useState("");
   const [errorMsg, setErrorMsg] = useState(""); // Added to catch API errors
 
-  // 2. Helper function to get the Admin Token
+  // 2. Helper function retained for compatibility with the existing API calls
   const getAuthHeader = () => {
-    const token = localStorage.getItem("token"); // Assuming you store it here
+    const token = localStorage.getItem("token");
     return {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -43,11 +43,11 @@ function Deaneries() {
   // Used after save/update/delete
   const loadDeaneries = async () => {
     try {
-      // GET is public, no token needed
-      const res = await axios.get(API_URL);
+      const res = await apiClient.get(API_URL);
       setDeaneries(res.data);
     } catch (err) {
       console.error(err);
+      setErrorMsg("Could not load deaneries from the database.");
     }
   };
 
@@ -76,11 +76,11 @@ function Deaneries() {
     try {
       if (editingId) {
         // 3. Added Auth Header to PUT
-        await axios.put(`${API_URL}/${editingId}`, deanery, getAuthHeader());
+        await apiClient.put(`${API_URL}/${editingId}`, deanery, getAuthHeader());
         setMessage("Deanery updated successfully.");
       } else {
         // 3. Added Auth Header to POST
-        await axios.post(API_URL, deanery, getAuthHeader());
+        await apiClient.post(API_URL, deanery, getAuthHeader());
         setMessage("Deanery added successfully.");
       }
 
@@ -121,7 +121,7 @@ function Deaneries() {
 
     try {
       // 3. Added Auth Header to DELETE
-      await axios.delete(`${API_URL}/${id}`, getAuthHeader());
+      await apiClient.delete(`${API_URL}/${id}`, getAuthHeader());
       setMessage("Deanery deleted successfully.");
       loadDeaneries();
     } catch (err) {

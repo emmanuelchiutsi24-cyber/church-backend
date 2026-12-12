@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import {
@@ -9,63 +10,105 @@ import {
   Alert,
   Image,
   Spinner,
-  Badge,
   Container,
 } from "react-bootstrap";
-import { 
-  FaPlus, 
-  FaEdit, 
-  FaTrash, 
-  FaCalendarAlt, 
-  FaMapMarkerAlt, 
-  FaTag,
+import {
+  FaPlus,
+  FaEdit,
+  FaTrash,
+  FaCalendarAlt,
+  FaMapMarkerAlt,
   FaTimes,
   FaImage,
   FaChurch,
-  FaClock
+  FaUpload,
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 
 const API_URL = "http://localhost:8080/api/events";
+const IMAGE_BASE_URL = "http://localhost:8080";
+
+const EMPTY_FORM = {
+  title: "",
+  description: "",
+  location: "",
+  eventDate: "",
+  imageUrl: "",
+  category: "",
+};
 
 function Events() {
-  const emptyForm = {
-    title: "",
-    description: "",
-    location: "",
-    eventDate: "",
-    imageUrl: "",
-    category: "",
-  };
-
-  const [event, setEvent] = useState(emptyForm);
+  const [event, setEvent] = useState({ ...EMPTY_FORM });
   const [events, setEvents] = useState([]);
+
   const [editingId, setEditingId] = useState(null);
+
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
+  // ==========================================
+  // AUTHENTICATION
+  // ==========================================
+
   const getAuthConfig = () => {
-    const token = localStorage.getItem("token") || localStorage.getItem("admin_token");
+    const token =
+      localStorage.getItem("token") ||
+      localStorage.getItem("admin_token");
+
+    if (!token) {
+      throw new Error(
+        "Your login session was not found. Please log in again."
+      );
+    }
+
     return {
       headers: {
-        Authorization: token ? `Bearer ${token}` : "",
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
     };
   };
+
+  // ==========================================
+  // IMAGE URL
+  // ==========================================
+
+  const getImageUrl = (url) => {
+    if (!url) return "";
+
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+
+    return `${IMAGE_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  };
+
+  // ==========================================
+  // LOAD EVENTS
+  // ==========================================
 
   const loadEvents = async () => {
     try {
       setLoading(true);
       setError("");
+
       const response = await axios.get(API_URL);
-      setEvents(response.data);
-    } catch (error) {
-      console.error("Error loading events:", error);
-      setError("Failed to load events. Please try again.");
+
+      setEvents(
+        Array.isArray(response.data) ? response.data : []
+      );
+    } catch (err) {
+      console.error("Error loading events:", err);
+      setError(
+        "Failed to load events. Check that your backend is running."
+      );
     } finally {
       setLoading(false);
     }
@@ -75,106 +118,311 @@ function Events() {
     loadEvents();
   }, []);
 
+  // ==========================================
+  // HANDLE FORM INPUTS
+  // ==========================================
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setEvent((prev) => ({
-      ...prev,
+
+    setEvent((previous) => ({
+      ...previous,
       [name]: value,
     }));
   };
 
+  // ==========================================
+  // HANDLE IMAGE SELECTION
+  // ==========================================
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please select a JPG, PNG or WebP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must not exceed 5MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setError("");
+    setSelectedImage(file);
+
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  // ==========================================
+  // REMOVE SELECTED IMAGE
+  // ==========================================
+
+  const removeImage = () => {
+    if (imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setSelectedImage(null);
+    setImagePreview("");
+    setEvent((previous) => ({
+      ...previous,
+      imageUrl: "",
+    }));
+  };
+
+  // ==========================================
+  // UPLOAD IMAGE TO BACKEND
+  // ==========================================
+
+  const uploadEventImage = async () => {
+    if (!selectedImage) {
+      return event.imageUrl;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedImage);
+
+      const response = await axios.post(
+        `${API_URL}/upload-image`,
+        formData,
+        getAuthConfig()
+      );
+
+      return response.data.imageUrl;
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  // ==========================================
+  // RESET FORM
+  // ==========================================
+
   const clearForm = () => {
-    setEvent(emptyForm);
+    if (imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setEvent({ ...EMPTY_FORM });
     setEditingId(null);
+    setSelectedImage(null);
+    setImagePreview("");
     setMessage("");
     setError("");
     setShowForm(false);
   };
 
+  // ==========================================
+  // OPEN NEW EVENT FORM
+  // ==========================================
+
+  const openNewEventForm = () => {
+    clearForm();
+    setShowForm(true);
+  };
+
+  // ==========================================
+  // CREATE OR UPDATE EVENT
+  // ==========================================
+
   const saveEvent = async (e) => {
     e.preventDefault();
+
+    if (saving) return;
+
     setMessage("");
     setError("");
 
-    if (!event.title || !event.location || !event.eventDate) {
-      setError("Please fill in all required fields.");
+    if (
+      !event.title.trim() ||
+      !event.location.trim() ||
+      !event.eventDate
+    ) {
+      setError(
+        "Please enter the event title, location and date."
+      );
       return;
     }
 
-    setSaving(true);
-
     try {
+      setSaving(true);
+
+      const imageUrl = await uploadEventImage();
+
       const eventData = {
-        title: event.title,
-        description: event.description || "",
-        location: event.location,
+        title: event.title.trim(),
+        description: event.description.trim(),
+        location: event.location.trim(),
         eventDate: event.eventDate,
-        imageUrl: event.imageUrl || "",
-        category: event.category || "",
+        imageUrl: imageUrl || "",
+        category: event.category.trim(),
       };
 
-      if (editingId) {
-        await axios.put(`${API_URL}/${editingId}`, eventData, getAuthConfig());
+      const authConfig = getAuthConfig();
+
+      if (editingId !== null) {
+        await axios.put(
+          `${API_URL}/${editingId}`,
+          eventData,
+          authConfig
+        );
+
         setMessage("Event updated successfully!");
       } else {
-        await axios.post(API_URL, eventData, getAuthConfig());
+        await axios.post(
+          API_URL,
+          eventData,
+          authConfig
+        );
+
         setMessage("Event created successfully!");
       }
 
-      clearForm();
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+
+      setEvent({ ...EMPTY_FORM });
+      setEditingId(null);
+      setSelectedImage(null);
+      setImagePreview("");
+      setShowForm(false);
+
       await loadEvents();
-    } catch (error) {
-      console.error("Save event error:", error);
-      setError(error.response?.data?.message || "Failed to save event.");
+
+    } catch (err) {
+      console.error("Save event error:", err);
+
+      if (err.response?.status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (err.response?.status === 403) {
+        setError("You do not have permission to manage events.");
+      } else {
+        setError(
+          err.response?.data?.message ||
+          (typeof err.response?.data === "string"
+            ? err.response.data
+            : null) ||
+          err.message ||
+          "Failed to save event."
+        );
+      }
     } finally {
       setSaving(false);
     }
   };
 
+  // ==========================================
+  // EDIT EVENT
+  // ==========================================
+
   const editEvent = (item) => {
+    if (imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
     setEditingId(item.id);
+
     setEvent({
       title: item.title || "",
       description: item.description || "",
       location: item.location || "",
-      eventDate: item.eventDate || "",
+      eventDate: item.eventDate
+        ? item.eventDate.substring(0, 16)
+        : "",
       imageUrl: item.imageUrl || "",
       category: item.category || "",
     });
-    setShowForm(true);
+
+    setSelectedImage(null);
+    setImagePreview("");
+
     setMessage("");
     setError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setShowForm(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
+
+  // ==========================================
+  // DELETE EVENT
+  // ==========================================
 
   const deleteEvent = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this event?")) return;
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this event?"
+    );
+
+    if (!confirmed) return;
 
     try {
-      await axios.delete(`${API_URL}/${id}`, getAuthConfig());
+      setMessage("");
+      setError("");
+
+      await axios.delete(
+        `${API_URL}/${id}`,
+        getAuthConfig()
+      );
+
       setMessage("Event deleted successfully!");
+
       await loadEvents();
-    } catch (error) {
-      console.error("Delete error:", error);
-      setError("Failed to delete event.");
+
+    } catch (err) {
+      console.error("Delete event error:", err);
+
+      if (err.response?.status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (err.response?.status === 403) {
+        setError("You do not have permission to delete events.");
+      } else {
+        setError("Failed to delete event.");
+      }
     }
   };
+
+  // ==========================================
+  // FORMAT DATE
+  // ==========================================
 
   const formatDate = (dateTime) => {
-    if (!dateTime) return "N/A";
-    try {
-      const date = new Date(dateTime);
-      return date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
+    if (!dateTime) return "Date not available";
+
+    const date = new Date(dateTime);
+
+    if (Number.isNaN(date.getTime())) {
       return dateTime;
     }
+
+    return date.toLocaleString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
+
+  // ==========================================
+  // CATEGORY COLOURS
+  // ==========================================
 
   const getCategoryColor = (category) => {
     const colors = {
@@ -185,94 +433,85 @@ function Events() {
       Youth: "#dc2626",
       Community: "#6b7280",
     };
-    return colors[category] || "#6b7280";
+
+    return colors[category] || "#4f46e5";
   };
 
+  // ==========================================
+  // USER INTERFACE
+  // ==========================================
+
   return (
-    <div style={{ 
-      background: "linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%)",
-      minHeight: "100vh",
-      padding: "2rem"
-    }}>
+    <div
+      style={{
+        background: "linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%)",
+        minHeight: "100vh",
+        padding: "2rem",
+      }}
+    >
       <Container fluid>
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <div style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "2rem",
-            flexWrap: "wrap",
-            gap: "1rem"
-          }}>
-            <div>
-              <h1 style={{ 
+
+        {/* HEADER */}
+
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+          <div>
+            <h1
+              style={{
                 fontSize: "2.5rem",
                 fontWeight: "700",
                 color: "#1a1a2e",
                 margin: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: "0.75rem"
-              }}>
-                <FaChurch style={{ color: "#4f46e5" }} />
-                Events
-              </h1>
-              <p style={{ color: "#6b7280", margin: "0.25rem 0 0 0", fontSize: "1.1rem" }}>
-                Manage your church events and activities
-              </p>
-            </div>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => {
-                setShowForm(!showForm);
-                if (!showForm) clearForm();
-              }}
-              style={{
-                background: showForm ? "#dc2626" : "#4f46e5",
-                color: "white",
-                border: "none",
-                padding: "0.75rem 1.75rem",
-                borderRadius: "50px",
-                fontSize: "1rem",
-                fontWeight: "600",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                cursor: "pointer",
-                transition: "all 0.3s ease",
-                boxShadow: showForm ? "0 4px 15px rgba(220,38,38,0.3)" : "0 4px 15px rgba(79,70,229,0.3)"
               }}
             >
-              {showForm ? <FaTimes /> : <FaPlus />}
-              {showForm ? "Close Form" : "New Event"}
-            </motion.button>
-          </div>
-        </motion.div>
+              <FaChurch
+                className="me-2"
+                style={{ color: "#4f46e5" }}
+              />
+              Events
+            </h1>
 
-        {/* Messages */}
+            <p className="text-secondary mt-2 mb-0">
+              Manage your church events and activities
+            </p>
+          </div>
+
+          <Button
+            onClick={
+              showForm ? clearForm : openNewEventForm
+            }
+            disabled={saving}
+            className="rounded-pill px-4 py-3"
+            style={{
+              background: showForm ? "#dc2626" : "#4f46e5",
+              border: "none",
+              fontWeight: "600",
+            }}
+          >
+            {showForm ? (
+              <FaTimes className="me-2" />
+            ) : (
+              <FaPlus className="me-2" />
+            )}
+
+            {showForm ? "Close Form" : "New Event"}
+          </Button>
+
+        </div>
+
+        {/* SUCCESS AND ERROR MESSAGES */}
+
         <AnimatePresence>
           {message && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0 }}
             >
-              <Alert 
-                variant="success" 
-                dismissible 
+              <Alert
+                variant="success"
+                dismissible
                 onClose={() => setMessage("")}
-                style={{
-                  borderRadius: "12px",
-                  border: "none",
-                  background: "#d1fae5",
-                  color: "#065f46"
-                }}
               >
                 {message}
               </Alert>
@@ -283,18 +522,12 @@ function Events() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0 }}
             >
-              <Alert 
-                variant="danger" 
-                dismissible 
+              <Alert
+                variant="danger"
+                dismissible
                 onClose={() => setError("")}
-                style={{
-                  borderRadius: "12px",
-                  border: "none",
-                  background: "#fecaca",
-                  color: "#991b1b"
-                }}
               >
                 {error}
               </Alert>
@@ -302,50 +535,42 @@ function Events() {
           )}
         </AnimatePresence>
 
-        {/* Form */}
+        {/* CREATE / EDIT FORM */}
+
         <AnimatePresence>
           {showForm && (
             <motion.div
-              initial={{ opacity: 0, height: 0, overflow: "hidden" }}
-              animate={{ opacity: 1, height: "auto", overflow: "visible" }}
-              exit={{ opacity: 0, height: 0, overflow: "hidden" }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
             >
-              <Card style={{
-                border: "none",
-                borderRadius: "16px",
-                boxShadow: "0 10px 40px rgba(0,0,0,0.08)",
-                marginBottom: "2rem",
-                overflow: "hidden"
-              }}>
-                <Card.Body style={{ padding: "2rem" }}>
-                  <div style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                    marginBottom: "1.5rem"
-                  }}>
-                    <span style={{
-                      fontSize: "1.5rem"
-                    }}>
-                      {editingId ? "✏️" : "➕"}
-                    </span>
-                    <h4 style={{ 
-                      margin: 0,
-                      fontWeight: "600",
-                      color: "#1a1a2e"
-                    }}>
-                      {editingId ? "Edit Event" : "Create New Event"}
-                    </h4>
-                  </div>
+              <Card
+                className="border-0 mb-4"
+                style={{
+                  borderRadius: "16px",
+                  boxShadow: "0 10px 40px rgba(0,0,0,0.08)",
+                }}
+              >
+                <Card.Body className="p-4">
+
+                  <h4 className="fw-bold mb-4">
+                    {editingId
+                      ? "Edit Event"
+                      : "Create New Event"}
+                  </h4>
 
                   <Form onSubmit={saveEvent}>
+
                     <Row className="g-3">
+
+                      {/* EVENT TITLE */}
+
                       <Col md={6}>
                         <Form.Group>
-                          <Form.Label style={{ fontWeight: "500", color: "#374151" }}>
-                            Event Title <span style={{ color: "#dc2626" }}>*</span>
+                          <Form.Label className="fw-semibold">
+                            Event Title *
                           </Form.Label>
+
                           <Form.Control
                             type="text"
                             name="title"
@@ -353,23 +578,18 @@ function Events() {
                             value={event.title}
                             onChange={handleChange}
                             required
-                            style={{
-                              borderRadius: "10px",
-                              border: "2px solid #e5e7eb",
-                              padding: "0.75rem 1rem",
-                              transition: "border-color 0.2s"
-                            }}
-                            onFocus={(e) => e.target.style.borderColor = "#4f46e5"}
-                            onBlur={(e) => e.target.style.borderColor = "#e5e7eb"}
                           />
                         </Form.Group>
                       </Col>
 
+                      {/* LOCATION */}
+
                       <Col md={6}>
                         <Form.Group>
-                          <Form.Label style={{ fontWeight: "500", color: "#374151" }}>
-                            Location <span style={{ color: "#dc2626" }}>*</span>
+                          <Form.Label className="fw-semibold">
+                            Location *
                           </Form.Label>
+
                           <Form.Control
                             type="text"
                             name="location"
@@ -377,383 +597,367 @@ function Events() {
                             value={event.location}
                             onChange={handleChange}
                             required
-                            style={{
-                              borderRadius: "10px",
-                              border: "2px solid #e5e7eb",
-                              padding: "0.75rem 1rem",
-                              transition: "border-color 0.2s"
-                            }}
-                            onFocus={(e) => e.target.style.borderColor = "#4f46e5"}
-                            onBlur={(e) => e.target.style.borderColor = "#e5e7eb"}
                           />
                         </Form.Group>
                       </Col>
 
+                      {/* DATE AND TIME */}
+
                       <Col md={6}>
                         <Form.Group>
-                          <Form.Label style={{ fontWeight: "500", color: "#374151" }}>
-                            Date & Time <span style={{ color: "#dc2626" }}>*</span>
+                          <Form.Label className="fw-semibold">
+                            Date and Time *
                           </Form.Label>
+
                           <Form.Control
                             type="datetime-local"
                             name="eventDate"
                             value={event.eventDate}
                             onChange={handleChange}
                             required
-                            style={{
-                              borderRadius: "10px",
-                              border: "2px solid #e5e7eb",
-                              padding: "0.75rem 1rem"
-                            }}
                           />
                         </Form.Group>
                       </Col>
+
+                      {/* CATEGORY */}
 
                       <Col md={6}>
                         <Form.Group>
-                          <Form.Label style={{ fontWeight: "500", color: "#374151" }}>
+                          <Form.Label className="fw-semibold">
                             Category
                           </Form.Label>
-                          <Form.Control
-                            type="text"
+
+                          <Form.Select
                             name="category"
-                            placeholder="e.g., Worship, Conference"
                             value={event.category}
                             onChange={handleChange}
-                            style={{
-                              borderRadius: "10px",
-                              border: "2px solid #e5e7eb",
-                              padding: "0.75rem 1rem"
-                            }}
-                          />
+                          >
+                            <option value="">
+                              Select category
+                            </option>
+
+                            <option value="Worship">Worship</option>
+                            <option value="Conference">Conference</option>
+                            <option value="Prayer">Prayer</option>
+                            <option value="Outreach">Outreach</option>
+                            <option value="Youth">Youth</option>
+                            <option value="Community">Community</option>
+                          </Form.Select>
                         </Form.Group>
                       </Col>
 
+                      {/* DESCRIPTION */}
+
                       <Col md={12}>
                         <Form.Group>
-                          <Form.Label style={{ fontWeight: "500", color: "#374151" }}>
+                          <Form.Label className="fw-semibold">
                             Description
                           </Form.Label>
+
                           <Form.Control
                             as="textarea"
                             rows={3}
                             name="description"
-                            placeholder="Enter event description"
+                            placeholder="Describe the event..."
                             value={event.description}
                             onChange={handleChange}
-                            style={{
-                              borderRadius: "10px",
-                              border: "2px solid #e5e7eb",
-                              padding: "0.75rem 1rem"
-                            }}
                           />
                         </Form.Group>
                       </Col>
+
+                      {/* IMAGE UPLOAD */}
 
                       <Col md={12}>
                         <Form.Group>
-                          <Form.Label style={{ fontWeight: "500", color: "#374151" }}>
-                            Image URL
+                          <Form.Label className="fw-semibold">
+                            <FaImage className="me-2 text-primary" />
+                            Event Poster / Image
                           </Form.Label>
+
                           <Form.Control
-                            type="text"
-                            name="imageUrl"
-                            placeholder="https://example.com/image.jpg"
-                            value={event.imageUrl}
-                            onChange={handleChange}
-                            style={{
-                              borderRadius: "10px",
-                              border: "2px solid #e5e7eb",
-                              padding: "0.75rem 1rem"
-                            }}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleImageChange}
+                            disabled={saving}
                           />
+
+                          <Form.Text className="text-muted">
+                            JPG, PNG or WebP. Maximum size: 5MB.
+                          </Form.Text>
                         </Form.Group>
                       </Col>
 
-                      {event.imageUrl && (
+                      {/* IMAGE PREVIEW */}
+
+                      {(imagePreview || event.imageUrl) && (
                         <Col md={12}>
-                          <div style={{
-                            padding: "1rem",
-                            background: "#f9fafb",
-                            borderRadius: "10px",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "1rem"
-                          }}>
+                          <div className="bg-light rounded-3 p-3">
+
+                            <p className="fw-semibold mb-2">
+                              {imagePreview
+                                ? "Selected Image Preview"
+                                : "Current Event Image"}
+                            </p>
+
                             <Image
-                              src={event.imageUrl}
-                              alt="Preview"
+                              src={
+                                imagePreview ||
+                                getImageUrl(event.imageUrl)
+                              }
+                              alt="Event poster preview"
                               thumbnail
                               style={{
-                                maxHeight: "100px",
+                                width: "100%",
+                                maxWidth: "350px",
+                                maxHeight: "220px",
                                 objectFit: "cover",
-                                borderRadius: "8px"
                               }}
-                              onError={(e) => (e.target.style.display = "none")}
                             />
-                            <span style={{ color: "#6b7280", fontSize: "0.9rem" }}>
-                              Image preview
-                            </span>
+
+                            <div className="mt-3">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline-danger"
+                                onClick={removeImage}
+                                disabled={saving}
+                              >
+                                <FaTimes className="me-1" />
+                                Remove Image
+                              </Button>
+                            </div>
+
                           </div>
                         </Col>
                       )}
 
-                      <Col md={12} className="mt-3">
-                        <motion.button
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
+                      {/* FORM BUTTONS */}
+
+                      <Col md={12} className="d-flex flex-wrap gap-2 mt-4">
+
+                        <Button
                           type="submit"
-                          disabled={saving}
+                          disabled={saving || uploadingImage}
+                          className="rounded-pill px-4 py-3"
                           style={{
                             background: "#4f46e5",
-                            color: "white",
                             border: "none",
-                            padding: "0.75rem 2rem",
-                            borderRadius: "50px",
-                            fontSize: "1rem",
                             fontWeight: "600",
-                            cursor: "pointer",
-                            transition: "all 0.3s ease",
-                            boxShadow: "0 4px 15px rgba(79,70,229,0.3)"
                           }}
                         >
-                          {saving ? (
+                          {saving || uploadingImage ? (
                             <>
-                              <Spinner animation="border" size="sm" className="me-2" />
-                              {editingId ? "Updating..." : "Saving..."}
+                              <Spinner
+                                animation="border"
+                                size="sm"
+                                className="me-2"
+                              />
+
+                              {uploadingImage
+                                ? "Uploading image..."
+                                : editingId
+                                  ? "Updating..."
+                                  : "Saving..."}
                             </>
                           ) : (
-                            editingId ? "Update Event" : "Create Event"
+                            <>
+                              <FaUpload className="me-2" />
+                              {editingId
+                                ? "Update Event"
+                                : "Create Event"}
+                            </>
                           )}
-                        </motion.button>
-                        <motion.button
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
+                        </Button>
+
+                        <Button
                           type="button"
+                          variant="outline-secondary"
+                          className="rounded-pill px-4 py-3"
                           onClick={clearForm}
-                          style={{
-                            background: "transparent",
-                            color: "#6b7280",
-                            border: "2px solid #e5e7eb",
-                            padding: "0.75rem 2rem",
-                            borderRadius: "50px",
-                            fontSize: "1rem",
-                            fontWeight: "500",
-                            cursor: "pointer",
-                            marginLeft: "0.75rem",
-                            transition: "all 0.3s ease"
-                          }}
+                          disabled={saving}
                         >
                           Cancel
-                        </motion.button>
+                        </Button>
+
                       </Col>
+
                     </Row>
                   </Form>
+
                 </Card.Body>
               </Card>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Events Grid */}
+        {/* EVENTS LIST */}
+
         {loading ? (
-          <div style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            minHeight: "300px",
-            flexDirection: "column",
-            gap: "1rem"
-          }}>
-            <Spinner animation="border" style={{ color: "#4f46e5", width: "3rem", height: "3rem" }} />
-            <p style={{ color: "#6b7280" }}>Loading events...</p>
+          <div className="text-center py-5">
+            <Spinner
+              animation="border"
+              style={{
+                color: "#4f46e5",
+                width: "3rem",
+                height: "3rem",
+              }}
+            />
+
+            <p className="text-secondary mt-3">
+              Loading events...
+            </p>
           </div>
         ) : events.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            style={{
-              textAlign: "center",
-              padding: "4rem 2rem",
-              background: "white",
-              borderRadius: "16px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.05)"
-            }}
-          >
-            <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>📅</div>
-            <h3 style={{ color: "#1a1a2e", marginBottom: "0.5rem" }}>No Events Yet</h3>
-            <p style={{ color: "#6b7280" }}>Click "New Event" to create your first event.</p>
-          </motion.div>
+          <div className="text-center bg-white p-5 rounded-4 shadow-sm">
+
+            <FaCalendarAlt
+              size={55}
+              color="#9ca3af"
+              className="mb-3"
+            />
+
+            <h3>No Events Yet</h3>
+
+            <p className="text-secondary">
+              Create your first Archdiocese event.
+            </p>
+
+            <Button
+              onClick={openNewEventForm}
+              style={{
+                background: "#4f46e5",
+                border: "none",
+              }}
+              className="rounded-pill px-4"
+            >
+              <FaPlus className="me-2" />
+              Create First Event
+            </Button>
+
+          </div>
         ) : (
           <Row className="g-4">
+
             {events.map((item, index) => (
               <Col key={item.id} md={6} lg={4}>
+
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  whileHover={{ y: -5 }}
+                  whileHover={{ y: -4 }}
                 >
-                  <Card style={{
-                    border: "none",
-                    borderRadius: "16px",
-                    overflow: "hidden",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
-                    transition: "box-shadow 0.3s ease",
-                    height: "100%"
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.boxShadow = "0 8px 30px rgba(0,0,0,0.12)"}
-                  onMouseLeave={(e) => e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.06)"}
-                  >
-                    <div style={{ 
-                      height: "200px", 
+                  <Card
+                    className="border-0 h-100"
+                    style={{
+                      borderRadius: "16px",
                       overflow: "hidden",
-                      background: "#f3f4f6",
-                      position: "relative"
-                    }}>
+                      boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
+                    }}
+                  >
+
+                    {/* EVENT IMAGE */}
+
+                    <div
+                      style={{
+                        height: "200px",
+                        overflow: "hidden",
+                        background: "#f3f4f6",
+                      }}
+                    >
                       {item.imageUrl ? (
                         <Image
-                          src={item.imageUrl}
+                          src={getImageUrl(item.imageUrl)}
                           alt={item.title}
                           style={{
                             width: "100%",
                             height: "100%",
                             objectFit: "cover",
-                            transition: "transform 0.3s ease"
                           }}
-                          onError={(e) => {
-                            e.target.style.display = "none";
-                          }}
-                          onMouseEnter={(e) => e.target.style.transform = "scale(1.05)"}
-                          onMouseLeave={(e) => e.target.style.transform = "scale(1)"}
                         />
                       ) : (
-                        <div style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          height: "100%",
-                          flexDirection: "column",
-                          color: "#9ca3af"
-                        }}>
-                          <FaImage size={48} />
-                          <span style={{ marginTop: "0.5rem" }}>No image</span>
+                        <div className="h-100 d-flex flex-column align-items-center justify-content-center text-secondary">
+                          <FaImage size={45} />
+                          <span className="mt-2">
+                            No image
+                          </span>
                         </div>
                       )}
+                    </div>
+
+                    {/* EVENT DETAILS */}
+
+                    <Card.Body className="p-4">
+
                       {item.category && (
-                        <span style={{
-                          position: "absolute",
-                          top: "1rem",
-                          right: "1rem",
-                          background: getCategoryColor(item.category),
-                          color: "white",
-                          padding: "0.25rem 0.75rem",
-                          borderRadius: "50px",
-                          fontSize: "0.75rem",
-                          fontWeight: "600"
-                        }}>
+                        <span
+                          className="badge mb-3"
+                          style={{
+                            background: getCategoryColor(item.category),
+                          }}
+                        >
                           {item.category}
                         </span>
                       )}
-                    </div>
 
-                    <Card.Body style={{ padding: "1.5rem" }}>
-                      <h5 style={{
-                        fontWeight: "600",
-                        color: "#1a1a2e",
-                        marginBottom: "0.75rem",
-                        display: "-webkit-box",
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden"
-                      }}>
+                      <h5 className="fw-bold mb-3">
                         {item.title}
                       </h5>
 
-                      <div style={{ marginBottom: "0.75rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#6b7280", fontSize: "0.875rem" }}>
-                          <FaCalendarAlt style={{ color: "#4f46e5", fontSize: "0.875rem" }} />
-                          {formatDate(item.eventDate)}
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#6b7280", fontSize: "0.875rem" }}>
-                          <FaMapMarkerAlt style={{ color: "#4f46e5", fontSize: "0.875rem" }} />
-                          {item.location}
-                        </div>
-                      </div>
+                      <p className="text-secondary small mb-2">
+                        <FaCalendarAlt className="me-2 text-primary" />
+                        {formatDate(item.eventDate)}
+                      </p>
+
+                      <p className="text-secondary small mb-3">
+                        <FaMapMarkerAlt className="me-2 text-primary" />
+                        {item.location || "Location not specified"}
+                      </p>
 
                       {item.description && (
-                        <p style={{
-                          color: "#6b7280",
-                          fontSize: "0.875rem",
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                          marginBottom: "0"
-                        }}>
+                        <p className="text-secondary small mb-0">
                           {item.description}
                         </p>
                       )}
+
                     </Card.Body>
 
-                    <div style={{
-                      padding: "0.75rem 1.5rem 1.5rem",
-                      display: "flex",
-                      gap: "0.5rem"
-                    }}>
-                      <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                    {/* ACTION BUTTONS */}
+
+                    <Card.Footer className="bg-white border-0 p-3 d-flex gap-2">
+
+                      <Button
                         onClick={() => editEvent(item)}
+                        className="flex-fill"
                         style={{
-                          flex: 1,
                           background: "#4f46e5",
-                          color: "white",
                           border: "none",
-                          padding: "0.5rem 1rem",
-                          borderRadius: "8px",
-                          fontSize: "0.875rem",
-                          fontWeight: "500",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "0.5rem",
-                          transition: "all 0.2s ease"
                         }}
                       >
-                        <FaEdit size={14} /> Edit
-                      </motion.button>
-                      <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                        <FaEdit className="me-2" />
+                        Edit
+                      </Button>
+
+                      <Button
                         onClick={() => deleteEvent(item.id)}
-                        style={{
-                          flex: 1,
-                          background: "#fee2e2",
-                          color: "#dc2626",
-                          border: "none",
-                          padding: "0.5rem 1rem",
-                          borderRadius: "8px",
-                          fontSize: "0.875rem",
-                          fontWeight: "500",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "0.5rem",
-                          transition: "all 0.2s ease"
-                        }}
+                        variant="outline-danger"
+                        className="flex-fill"
                       >
-                        <FaTrash size={14} /> Delete
-                      </motion.button>
-                    </div>
+                        <FaTrash className="me-2" />
+                        Delete
+                      </Button>
+
+                    </Card.Footer>
+
                   </Card>
                 </motion.div>
+
               </Col>
             ))}
+
           </Row>
         )}
+
       </Container>
     </div>
   );

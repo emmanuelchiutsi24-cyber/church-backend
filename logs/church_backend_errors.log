@@ -1,18 +1,18 @@
-2026-12-09T12:21:54.033+02:00  INFO 10872 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Starting ChurchBackendApplication using Java 25.0.3 with PID 10872 (C:\Users\Davison Fero\Desktop\church-backend\target\classes started by Davison Fero in C:\Users\Davison Fero\Desktop\church-backend)
-2026-12-09T12:21:54.051+02:00  INFO 10872 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : No active profile set, falling back to 1 default profile: "default"
-2026-12-09T12:21:56.674+02:00  INFO 10872 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-12-09T12:21:56.911+02:00  INFO 10872 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 211 ms. Found 15 JPA repository interfaces.
-2026-12-09T12:21:58.509+02:00  INFO 10872 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
-2026-12-09T12:21:58.555+02:00  INFO 10872 --- [church-backend] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-09T12:21:58.557+02:00  INFO 10872 --- [church-backend] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
-2026-12-09T12:21:58.898+02:00  INFO 10872 --- [church-backend] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 4687 ms
-2026-12-09T12:21:59.496+02:00  INFO 10872 --- [church-backend] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
-2026-12-09T12:21:59.712+02:00  INFO 10872 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
-2026-12-09T12:22:01.026+02:00  INFO 10872 --- [church-backend] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-12-09T12:22:01.117+02:00  INFO 10872 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-09T12:22:01.697+02:00  INFO 10872 --- [church-backend] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.sqlite.jdbc4.JDBC4Connection@2f038d3c
-2026-12-09T12:22:01.704+02:00  INFO 10872 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-09T12:22:01.835+02:00  INFO 10872 --- [church-backend] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2026-12-11T14:24:43.735+02:00  INFO 11248 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Starting ChurchBackendApplication using Java 25.0.3 with PID 11248 (C:\Users\Davison Fero\Desktop\church-backend\target\classes started by Davison Fero in C:\Users\Davison Fero\Desktop\church-backend)
+2026-12-11T14:24:43.763+02:00  INFO 11248 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-12-11T14:24:48.881+02:00  INFO 11248 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-11T14:24:49.485+02:00  INFO 11248 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 545 ms. Found 15 JPA repository interfaces.
+2026-12-11T14:24:52.369+02:00  INFO 11248 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-11T14:24:52.433+02:00  INFO 11248 --- [church-backend] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-11T14:24:52.434+02:00  INFO 11248 --- [church-backend] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-11T14:24:52.937+02:00  INFO 11248 --- [church-backend] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 8985 ms
+2026-12-11T14:24:54.009+02:00  INFO 11248 --- [church-backend] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-11T14:24:54.307+02:00  INFO 11248 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-11T14:24:55.886+02:00  INFO 11248 --- [church-backend] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-11T14:24:56.020+02:00  INFO 11248 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-11T14:24:57.040+02:00  INFO 11248 --- [church-backend] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.sqlite.jdbc4.JDBC4Connection@1c43df76
+2026-12-11T14:24:57.121+02:00  INFO 11248 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-11T14:24:57.383+02:00  INFO 11248 --- [church-backend] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
 	Database JDBC URL [jdbc:sqlite:church.db]
 	Database driver: SQLite JDBC
 	Database dialect: SQLiteDialect
@@ -24,122 +24,60 @@
 	Pool: DataSourceConnectionProvider
 	Minimum pool size: undefined/unknown
 	Maximum pool size: undefined/unknown
-2026-12-09T12:22:04.966+02:00  INFO 10872 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-12-09T12:22:05.097+02:00  INFO 10872 --- [church-backend] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-12-09T12:22:05.300+02:00  INFO 10872 --- [church-backend] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
-2026-12-09T12:22:09.092+02:00  INFO 10872 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
-2026-12-09T12:22:09.111+02:00  INFO 10872 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Started ChurchBackendApplication in 16.64 seconds (process running for 17.961)
-2026-12-09T12:22:19.160+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-09T12:22:19.165+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-09T12:22:19.171+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
-2026-12-09T12:23:58.626+02:00 ERROR 10872 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : JWT validation or parsing failed: JWT expired 74922623 milliseconds ago at 2026-12-08T13:35:16.000Z. Current time: 2026-12-09T10:23:58.623Z. Allowed clock skew: 0 milliseconds.
-2026-12-09T12:23:58.661+02:00 ERROR 10872 --- [church-backend] [http-nio-8080-exec-7] c.c.church_backend.JwtRequestFilter      : JWT validation or parsing failed: JWT expired 74922661 milliseconds ago at 2026-12-08T13:35:16.000Z. Current time: 2026-12-09T10:23:58.661Z. Allowed clock skew: 0 milliseconds.
-2026-12-09T12:23:58.679+02:00 ERROR 10872 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : JWT validation or parsing failed: JWT expired 74922678 milliseconds ago at 2026-12-08T13:35:16.000Z. Current time: 2026-12-09T10:23:58.678Z. Allowed clock skew: 0 milliseconds.
-2026-12-09T12:24:58.887+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:25:03.594+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:26:35.717+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-3] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:27:04.213+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:27:38.790+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:28:32.736+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-7] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:28:32.771+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:28:32.789+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:28:40.327+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:28:40.351+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-3] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:28:40.371+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:30:02.571+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:30:04.795+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-7] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:30:11.123+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:30:11.216+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:30:16.112+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:30:43.120+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'DavisonFero' with current database authority.
-2026-12-09T12:30:43.148+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : Authenticated user 'DavisonFero' with current database authority.
-2026-12-09T12:30:43.178+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'DavisonFero' with current database authority.
-2026-12-09T12:33:58.850+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:34:48.580+02:00  INFO 10872 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T12:48:08.473+02:00  INFO 10872 --- [church-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
-2026-12-09T12:48:08.520+02:00  INFO 10872 --- [church-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
-2026-12-09T12:48:08.536+02:00  INFO 10872 --- [church-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-09T12:48:08.544+02:00  INFO 10872 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-09T12:48:08.552+02:00  INFO 10872 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
-2026-12-09T13:04:06.463+02:00  INFO 20564 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Starting ChurchBackendApplication using Java 25.0.3 with PID 20564 (C:\Users\Davison Fero\Desktop\church-backend\target\classes started by Davison Fero in C:\Users\Davison Fero\Desktop\church-backend)
-2026-12-09T13:04:06.471+02:00  INFO 20564 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : No active profile set, falling back to 1 default profile: "default"
-2026-12-09T13:04:07.986+02:00  INFO 20564 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-12-09T13:04:08.173+02:00  INFO 20564 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 165 ms. Found 15 JPA repository interfaces.
-2026-12-09T13:04:09.327+02:00  INFO 20564 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
-2026-12-09T13:04:09.366+02:00  INFO 20564 --- [church-backend] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-09T13:04:09.367+02:00  INFO 20564 --- [church-backend] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
-2026-12-09T13:04:09.524+02:00  INFO 20564 --- [church-backend] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2959 ms
-2026-12-09T13:04:09.904+02:00  INFO 20564 --- [church-backend] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
-2026-12-09T13:04:10.074+02:00  INFO 20564 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
-2026-12-09T13:04:10.914+02:00  INFO 20564 --- [church-backend] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-12-09T13:04:10.979+02:00  INFO 20564 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-09T13:04:11.287+02:00  INFO 20564 --- [church-backend] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.sqlite.jdbc4.JDBC4Connection@2e40fdbd
-2026-12-09T13:04:11.292+02:00  INFO 20564 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-09T13:04:11.364+02:00  INFO 20564 --- [church-backend] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
-	Database JDBC URL [jdbc:sqlite:church.db]
-	Database driver: SQLite JDBC
-	Database dialect: SQLiteDialect
-	Database version: 3.53.2
-	Default catalog/schema: undefined/undefined
-	Autocommit mode: undefined/unknown
-	Isolation level: SERIALIZABLE [default SERIALIZABLE]
-	JDBC fetch size: none
-	Pool: DataSourceConnectionProvider
-	Minimum pool size: undefined/unknown
-	Maximum pool size: undefined/unknown
-2026-12-09T13:04:13.668+02:00  INFO 20564 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-12-09T13:04:13.802+02:00  INFO 20564 --- [church-backend] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-12-09T13:04:13.998+02:00  INFO 20564 --- [church-backend] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
-2026-12-09T13:04:16.276+02:00  INFO 20564 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
-2026-12-09T13:04:16.286+02:00  INFO 20564 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Started ChurchBackendApplication in 10.63 seconds (process running for 11.492)
-2026-12-09T13:04:25.271+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-09T13:04:25.273+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-09T13:04:25.277+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
-2026-12-09T13:53:46.005+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T13:54:24.650+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T13:54:33.561+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T13:54:33.685+02:00  INFO 20564 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
-2026-12-09T14:02:55.818+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
-2026-12-09T14:02:55.839+02:00  INFO 20564 --- [church-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
-2026-12-09T14:02:55.870+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-09T14:02:55.881+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-09T14:02:55.895+02:00  INFO 20564 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
-2026-12-09T14:03:23.707+02:00  INFO 21884 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Starting ChurchBackendApplication using Java 25.0.3 with PID 21884 (C:\Users\Davison Fero\Desktop\church-backend\target\classes started by Davison Fero in C:\Users\Davison Fero\Desktop\church-backend)
-2026-12-09T14:03:23.710+02:00  INFO 21884 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : No active profile set, falling back to 1 default profile: "default"
-2026-12-09T14:03:24.505+02:00  INFO 21884 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-12-09T14:03:24.618+02:00  INFO 21884 --- [church-backend] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 103 ms. Found 15 JPA repository interfaces.
-2026-12-09T14:03:25.262+02:00  INFO 21884 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
-2026-12-09T14:03:25.282+02:00  INFO 21884 --- [church-backend] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-09T14:03:25.283+02:00  INFO 21884 --- [church-backend] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
-2026-12-09T14:03:25.409+02:00  INFO 21884 --- [church-backend] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1638 ms
-2026-12-09T14:03:25.654+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
-2026-12-09T14:03:25.759+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
-2026-12-09T14:03:26.281+02:00  INFO 21884 --- [church-backend] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-12-09T14:03:26.328+02:00  INFO 21884 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-09T14:03:26.522+02:00  INFO 21884 --- [church-backend] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.sqlite.jdbc4.JDBC4Connection@2e40fdbd
-2026-12-09T14:03:26.527+02:00  INFO 21884 --- [church-backend] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-09T14:03:26.616+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
-	Database JDBC URL [jdbc:sqlite:church.db]
-	Database driver: SQLite JDBC
-	Database dialect: SQLiteDialect
-	Database version: 3.53.2
-	Default catalog/schema: undefined/undefined
-	Autocommit mode: undefined/unknown
-	Isolation level: SERIALIZABLE [default SERIALIZABLE]
-	JDBC fetch size: none
-	Pool: DataSourceConnectionProvider
-	Minimum pool size: undefined/unknown
-	Maximum pool size: undefined/unknown
-2026-12-09T14:03:27.931+02:00  INFO 21884 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-12-09T14:03:27.982+02:00  INFO 21884 --- [church-backend] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-12-09T14:03:28.064+02:00  INFO 21884 --- [church-backend] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
-2026-12-09T14:03:29.329+02:00  INFO 21884 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
-2026-12-09T14:03:29.334+02:00  INFO 21884 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Started ChurchBackendApplication in 6.15 seconds (process running for 6.603)
-2026-12-09T14:03:40.435+02:00  INFO 21884 --- [church-backend] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-09T14:03:40.437+02:00  INFO 21884 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-09T14:03:40.441+02:00  INFO 21884 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
-2026-12-09T14:05:45.612+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
-2026-12-09T14:05:45.649+02:00  INFO 21884 --- [church-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
-2026-12-09T14:05:45.657+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-09T14:05:45.661+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-09T14:05:45.664+02:00  INFO 21884 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-11T14:25:03.062+02:00  INFO 11248 --- [church-backend] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-11T14:25:03.324+02:00  INFO 11248 --- [church-backend] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T14:25:03.638+02:00  INFO 11248 --- [church-backend] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-11T14:25:10.475+02:00  INFO 11248 --- [church-backend] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-11T14:25:10.515+02:00  INFO 11248 --- [church-backend] [main] c.c.c.ChurchBackendApplication           : Started ChurchBackendApplication in 29.812 seconds (process running for 34.163)
+2026-12-11T14:33:22.539+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-11T14:33:22.540+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-11T14:33:22.544+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-11T15:44:41.973+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:44:52.875+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:45:23.517+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:45:23.716+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:45:57.568+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-3] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:46:11.667+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:46:16.949+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:47:48.824+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-7] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:47:51.108+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-1] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:47:55.870+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:47:55.913+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:47:57.620+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T15:48:18.633+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:18.657+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:18.673+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:29.430+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:29.449+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-7] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:29.461+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-8] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:30.921+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:32.820+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:32.839+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:32.856+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:34.250+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-3] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:36.813+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-1] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:36.832+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:36.844+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:39.139+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:41.801+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:41.820+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-3] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:41.834+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:50.409+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:50.429+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T15:48:50.443+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-5] c.c.church_backend.JwtRequestFilter      : Authenticated user 'Rudairo' with current database authority.
+2026-12-11T16:28:05.821+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-1] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:38:13.501+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-3] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:41:54.910+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-6] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:45:16.856+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:45:39.580+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:45:56.114+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:46:02.032+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-4] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:46:02.150+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-7] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:46:14.680+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-10] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:46:14.883+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-2] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T16:46:24.367+02:00  INFO 11248 --- [church-backend] [http-nio-8080-exec-9] c.c.church_backend.JwtRequestFilter      : Authenticated user 'mjsysadmin' with current database authority.
+2026-12-11T17:06:30.648+02:00  INFO 11248 --- [church-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-11T17:06:30.728+02:00  INFO 11248 --- [church-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-11T17:06:30.764+02:00  INFO 11248 --- [church-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-11T17:06:30.826+02:00  INFO 11248 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-11T17:06:30.838+02:00  INFO 11248 --- [church-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
