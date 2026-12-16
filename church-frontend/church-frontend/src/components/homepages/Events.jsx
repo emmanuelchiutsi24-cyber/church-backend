@@ -1,33 +1,35 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import {
   Container,
   Row,
   Col,
-  Card,
   Button,
   Badge,
+  Spinner,
 } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import {
-  FaCalendar,
+  FaCalendarAlt,
   FaClock,
   FaMapMarkerAlt,
   FaArrowRight,
-  FaSearch,
   FaStar,
-  FaChevronLeft,
-  FaChevronRight,
+  FaExternalLinkAlt,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 const API_URL = "http://localhost:8080/api/events";
+
+const NAVY = "#102B50";
+const GOLD = "#C49A45";
 
 const Events = () => {
   const [filter, setFilter] = useState("All");
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [error, setError] = useState(false);
 
   const categories = [
     "All",
@@ -40,69 +42,57 @@ const Events = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
     const fetchEvents = async () => {
       try {
         const response = await axios.get(API_URL);
-        setEvents(response.data);
-      } catch (error) {
-        console.log("Error loading events:", error);
+        setEvents(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Error loading events:", err);
+        setError(true);
       } finally {
         setLoading(false);
       }
     };
+
     fetchEvents();
   }, []);
-
-  if (loading) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="text-center py-5"
-      >
-        <h3>Loading Events...</h3>
-      </motion.div>
-    );
-  }
 
   const filteredEvents =
     filter === "All"
       ? events
-      : events.filter((event) => event.category === filter);
+      : events.filter(
+          (event) => event.category === filter
+        );
 
-  const featuredEvents = events.filter((event) => event.featured);
+  const featuredEvent =
+    filteredEvents.find((event) => event.featured) ||
+    filteredEvents[0];
 
-  // Get 3 events per slide
-  const getVisibleEvents = () => {
-    const start = currentSlide * 3;
-    const end = start + 3;
-    return filteredEvents.slice(start, end);
-  };
+  const upcomingEvents = filteredEvents
+    .filter((event) => event.id !== featuredEvent?.id)
+    .slice(0, 3);
 
-  const totalSlides = Math.ceil(filteredEvents.length / 3);
+  const remainingEvents = filteredEvents
+    .filter((event) => event.id !== featuredEvent?.id)
+    .slice(3);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % totalSlides);
-  };
+  const imageFor = (event) =>
+    event?.imageUrl || event?.image || null;
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
-  };
-
-  const slideVariants = {
-    enter: (direction) => ({
-      x: direction > 0 ? 300 : -300,
-      opacity: 0,
-    }),
-    center: {
-      x: 0,
-      opacity: 1,
-    },
-    exit: (direction) => ({
-      x: direction < 0 ? 300 : -300,
-      opacity: 0,
-    }),
-  };
+  if (loading) {
+    return (
+      <div
+        className="d-flex flex-column align-items-center justify-content-center"
+        style={{ minHeight: "60vh" }}
+      >
+        <Spinner animation="border" style={{ color: GOLD }} />
+        <p className="mt-3 fw-semibold" style={{ color: NAVY }}>
+          Loading upcoming events...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -110,130 +100,572 @@ const Events = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      {/* HERO SECTION */}
+
+      {/* ================= HERO SECTION ================= */}
+
       <section
-        className="text-white py-5"
+        className="text-white position-relative overflow-hidden"
         style={{
-          background: "linear-gradient(135deg, #0D47A1, #1565C0, #42A5F5)",
+          background: `linear-gradient(115deg, ${NAVY} 0%, #183F69 65%, #254E78 100%)`,
         }}
       >
-        <Container className="py-4">
-          <Row>
-            <Col lg={7}>
+        <Container className="py-5">
+          <Row className="align-items-center py-lg-5">
+            <Col lg={8}>
               <motion.div
-                initial={{ x: -60, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.7 }}
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8 }}
               >
-                <Badge bg="light" text="primary" className="mb-3 px-3 py-2">
-                  <FaStar className="me-1" /> Upcoming Events
+                <Badge
+                  className="px-3 py-2 mb-3"
+                  style={{
+                    backgroundColor: GOLD,
+                    color: NAVY,
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <FaCalendarAlt className="me-2" />
+                  AGNES & ALOIS GUILD
                 </Badge>
-                <h1 className="display-3 fw-bold mb-3">Discover & Connect</h1>
-                <p className="lead text-white-50">
-                  Stay connected with the life of the Archdiocese through our
-                  events and programs.
+
+                <h1
+                  className="display-3 fw-bold mb-3"
+                  style={{ letterSpacing: "-1px" }}
+                >
+                  Events & <span style={{ color: GOLD }}>Activities</span>
+                </h1>
+
+                <p
+                  className="lead mb-4"
+                  style={{
+                    color: "rgba(255,255,255,0.8)",
+                    maxWidth: "650px",
+                    lineHeight: 1.8,
+                  }}
+                >
+                  Discover upcoming celebrations, spiritual
+                  gatherings and activities across the
+                  Archdiocese of Harare.
                 </p>
+
+                <div className="d-flex flex-wrap gap-3">
+                  <Button
+                    href="#upcoming-events"
+                    className="px-4 py-3 fw-bold border-0"
+                    style={{
+                      backgroundColor: GOLD,
+                      color: NAVY,
+                    }}
+                  >
+                    Explore Events
+                    <FaArrowRight className="ms-2" />
+                  </Button>
+
+                  <Button
+                    as={Link}
+                    to="/contact"
+                    variant="outline-light"
+                    className="px-4 py-3 fw-semibold"
+                  >
+                    Submit an Event
+                  </Button>
+                </div>
+              </motion.div>
+            </Col>
+
+            <Col
+              lg={4}
+              className="text-center mt-5 mt-lg-0"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8 }}
+              >
+                <FaCalendarAlt
+                  style={{
+                    fontSize: "150px",
+                    color: "rgba(255,255,255,0.12)",
+                  }}
+                />
               </motion.div>
             </Col>
           </Row>
         </Container>
       </section>
 
-      {/* FILTER SECTION */}
-      <section className="py-4 bg-white shadow-sm">
+      {/* ================= EVENT FILTERS ================= */}
+
+      <section
+        className="py-4 bg-white shadow-sm"
+        id="upcoming-events"
+      >
         <Container>
           <Row className="align-items-center">
-            <Col lg={3} className="mb-2 mb-lg-0">
-              <div className="d-flex align-items-center">
-                <FaSearch className="text-primary me-2" />
-                <span className="fw-bold">Filter Events:</span>
-              </div>
-            </Col>
-            <Col lg={9}>
-              <motion.div
-                initial={{ y: 10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="d-flex flex-wrap gap-2"
+            <Col lg={3} className="mb-3 mb-lg-0">
+              <h6
+                className="fw-bold mb-0"
+                style={{ color: NAVY }}
               >
-                {categories.map((cat, index) => (
+                EXPLORE BY CATEGORY
+              </h6>
+              <small className="text-muted">
+                Find events that interest you
+              </small>
+            </Col>
+
+            <Col lg={9}>
+              <div className="d-flex flex-wrap gap-2">
+                {categories.map((category) => (
                   <Button
-                    key={index}
-                    variant={filter === cat ? "primary" : "outline-primary"}
+                    key={category}
                     size="sm"
-                    onClick={() => {
-                      setFilter(cat);
-                      setCurrentSlide(0);
+                    onClick={() => setFilter(category)}
+                    style={{
+                      borderRadius: "30px",
+                      padding: "9px 20px",
+                      fontWeight: 600,
+                      backgroundColor:
+                        filter === category ? NAVY : "white",
+                      color:
+                        filter === category ? "white" : NAVY,
+                      border: `1px solid ${NAVY}`,
+                      transition: "0.3s",
                     }}
-                    className="px-3"
                   >
-                    {cat}
+                    {category}
                   </Button>
                 ))}
-              </motion.div>
+              </div>
             </Col>
           </Row>
         </Container>
       </section>
 
-      {/* FEATURED EVENTS */}
-      {filter === "All" && featuredEvents.length > 0 && (
-        <section className="py-5 bg-light">
-          <Container>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-4"
+      {/* ================= FEATURED + UPCOMING ================= */}
+
+      <section
+        className="py-5"
+        style={{ backgroundColor: "#F6F8FB" }}
+      >
+        <Container>
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-5"
+          >
+            <span
+              className="fw-bold text-uppercase"
+              style={{
+                color: GOLD,
+                letterSpacing: "2px",
+                fontSize: "13px",
+              }}
             >
-              <Badge bg="primary" className="mb-2 px-3 py-2">
-                <FaStar className="me-1" /> Featured
-              </Badge>
-              <h2 className="display-6 fw-bold">Don't Miss These Events</h2>
-            </motion.div>
-            <Row>
-              {featuredEvents.slice(0, 2).map((event, idx) => (
-                <Col key={event.id} lg={6} className="mb-4">
-                  <motion.div
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: idx * 0.15 }}
+              Mark Your Calendar
+            </span>
+
+            <h2
+              className="fw-bold mt-2"
+              style={{ color: NAVY }}
+            >
+              What's Happening?
+            </h2>
+
+            <p className="text-muted">
+              Be part of the moments that bring our guild together.
+            </p>
+          </motion.div>
+
+          {error ? (
+            <div className="text-center py-5">
+              <h4 style={{ color: NAVY }}>
+                Unable to load events
+              </h4>
+              <p className="text-muted">
+                Please check your connection and try again.
+              </p>
+              <Button
+                style={{ backgroundColor: NAVY }}
+                onClick={() => window.location.reload()}
+              >
+                Try Again
+              </Button>
+            </div>
+          ) : filteredEvents.length === 0 ? (
+            <div className="text-center py-5 bg-white rounded-4">
+              <FaCalendarAlt
+                style={{ fontSize: "55px", color: GOLD }}
+              />
+              <h4 className="mt-3 fw-bold" style={{ color: NAVY }}>
+                No Events Available
+              </h4>
+              <p className="text-muted">
+                There are currently no events in this category.
+              </p>
+            </div>
+          ) : (
+            <Row className="g-4">
+
+              {/* FEATURED EVENT - LEFT */}
+
+              <Col lg={7}>
+                <motion.div
+                  initial={{ opacity: 0, y: 35 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6 }}
+                  className="h-100"
+                >
+                  <div
+                    className="bg-white h-100 overflow-hidden shadow-sm"
+                    style={{ borderRadius: "18px" }}
                   >
-                    <Card className="h-100 shadow border-0">
-                      <Card.Body className="p-4">
-                        <div className="d-flex justify-content-between align-items-start mb-2">
-                          <Badge bg="primary">{event.category || "General"}</Badge>
-                          <Badge bg="warning" text="dark">
-                            Featured
-                          </Badge>
+                    <div
+                      className="position-relative overflow-hidden"
+                      style={{
+                        height: "340px",
+                        background: imageFor(featuredEvent)
+                          ? `url("${imageFor(featuredEvent)}") center/cover`
+                          : `linear-gradient(135deg, ${NAVY}, #315C83)`,
+                      }}
+                    >
+                      {!imageFor(featuredEvent) && (
+                        <div className="h-100 d-flex align-items-center justify-content-center">
+                          <FaCalendarAlt
+                            style={{
+                              fontSize: "100px",
+                              color: "rgba(255,255,255,0.2)",
+                            }}
+                          />
                         </div>
-                        <Card.Title className="fw-bold h4 mb-3">
-                          {event.title}
-                        </Card.Title>
-                        <div className="d-flex flex-wrap gap-3 mb-3">
-                          <span className="text-muted small">
-                            <FaCalendar className="me-1 text-primary" />
-                            {event.eventDate}
-                          </span>
-                          <span className="text-muted small">
-                            <FaClock className="me-1 text-primary" />
-                            {event.time || "TBA"}
-                          </span>
-                          <span className="text-muted small">
-                            <FaMapMarkerAlt className="me-1 text-primary" />
-                            {event.location}
-                          </span>
-                        </div>
-                        <Card.Text className="text-muted">
-                          {event.description || "Church event"}
-                        </Card.Text>
-                        <Button variant="primary">
-                          Register Now
+                      )}
+
+                      <div
+                        className="position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill fw-bold"
+                        style={{
+                          backgroundColor: GOLD,
+                          color: NAVY,
+                          fontSize: "12px",
+                        }}
+                      >
+                        <FaStar className="me-2" />
+                        FEATURED EVENT
+                      </div>
+
+                      <div
+                        className="position-absolute bottom-0 start-0 w-100 p-4"
+                        style={{
+                          background:
+                            "linear-gradient(transparent, rgba(0,0,0,0.75))",
+                        }}
+                      >
+                        <Badge
+                          style={{
+                            backgroundColor: GOLD,
+                            color: NAVY,
+                          }}
+                        >
+                          {featuredEvent.category || "General"}
+                        </Badge>
+
+                        <h3 className="text-white fw-bold mt-2 mb-0">
+                          {featuredEvent.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="p-4 p-lg-5">
+                      <div className="d-flex flex-wrap gap-4 mb-3">
+                        <span className="small text-muted">
+                          <FaCalendarAlt
+                            style={{ color: GOLD }}
+                            className="me-2"
+                          />
+                          {featuredEvent.eventDate}
+                        </span>
+
+                        <span className="small text-muted">
+                          <FaClock
+                            style={{ color: GOLD }}
+                            className="me-2"
+                          />
+                          {featuredEvent.time || "Time TBA"}
+                        </span>
+                      </div>
+
+                      <div className="small text-muted mb-3">
+                        <FaMapMarkerAlt
+                          style={{ color: GOLD }}
+                          className="me-2"
+                        />
+                        {featuredEvent.location || "Location TBA"}
+                      </div>
+
+                      <p
+                        className="text-muted"
+                        style={{ lineHeight: 1.8 }}
+                      >
+                        {featuredEvent.description ||
+                          "Join us for this special guild event. Come together in faith, fellowship and service."}
+                      </p>
+
+                      <div className="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-4">
+                        <span
+                          className="fw-bold small"
+                          style={{ color: NAVY }}
+                        >
+                          BE PART OF THE EXPERIENCE
+                        </span>
+
+                        <Button
+                          as={Link}
+                          to="/contact"
+                          className="border-0 px-4 py-2 fw-bold"
+                          style={{
+                            backgroundColor: NAVY,
+                            color: "white",
+                          }}
+                        >
+                          Enquire Now
                           <FaArrowRight className="ms-2" />
                         </Button>
-                      </Card.Body>
-                    </Card>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </Col>
+
+              {/* UPCOMING EVENTS - RIGHT */}
+
+              <Col lg={5}>
+                <div className="d-flex justify-content-between align-items-center mb-4">
+                  <h4
+                    className="fw-bold mb-0"
+                    style={{ color: NAVY }}
+                  >
+                    Upcoming Events
+                  </h4>
+
+                  <span
+                    className="small fw-semibold"
+                    style={{ color: GOLD }}
+                  >
+                    {filteredEvents.length} EVENTS
+                  </span>
+                </div>
+
+                {upcomingEvents.length > 0 ? (
+                  <div className="d-flex flex-column gap-3">
+                    {upcomingEvents.map((event) => (
+                      <motion.div
+                        key={event.id}
+                        initial={{ opacity: 0, x: 30 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        className="bg-white p-3 shadow-sm"
+                        style={{
+                          borderRadius: "14px",
+                          borderLeft: `4px solid ${GOLD}`,
+                        }}
+                      >
+                        <div className="d-flex gap-3 align-items-center">
+
+                          <div
+                            className="text-center d-flex flex-column justify-content-center flex-shrink-0"
+                            style={{
+                              width: "75px",
+                              minHeight: "85px",
+                              backgroundColor: "#F0F3F7",
+                              borderRadius: "10px",
+                              color: NAVY,
+                            }}
+                          >
+                            <FaCalendarAlt
+                              style={{
+                                color: GOLD,
+                                fontSize: "19px",
+                                margin: "0 auto 7px",
+                              }}
+                            />
+                            <small className="fw-bold">
+                              {event.eventDate || "TBA"}
+                            </small>
+                          </div>
+
+                          <div className="flex-grow-1">
+                            <Badge
+                              className="mb-2"
+                              style={{
+                                backgroundColor: "#E9EEF5",
+                                color: NAVY,
+                              }}
+                            >
+                              {event.category || "General"}
+                            </Badge>
+
+                            <h6
+                              className="fw-bold mb-2"
+                              style={{ color: NAVY }}
+                            >
+                              {event.title}
+                            </h6>
+
+                            <div className="small text-muted mb-1">
+                              <FaClock
+                                style={{ color: GOLD }}
+                                className="me-2"
+                              />
+                              {event.time || "Time TBA"}
+                            </div>
+
+                            <div className="small text-muted">
+                              <FaMapMarkerAlt
+                                style={{ color: GOLD }}
+                                className="me-2"
+                              />
+                              {event.location || "Location TBA"}
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="bg-white p-4 rounded-4 text-center">
+                    <p className="text-muted mb-0">
+                      No other upcoming events available.
+                    </p>
+                  </div>
+                )}
+
+                <div
+                  className="mt-4 p-4 text-white"
+                  style={{
+                    backgroundColor: NAVY,
+                    borderRadius: "14px",
+                  }}
+                >
+                  <h5 className="fw-bold">
+                    Don't Miss Out!
+                  </h5>
+
+                  <p className="small mb-3 text-white-50">
+                    Stay connected with the latest activities
+                    happening across our guild.
+                  </p>
+
+                  <Link
+                    to="/contact"
+                    className="text-decoration-none fw-bold"
+                    style={{ color: GOLD }}
+                  >
+                    Get Involved
+                    <FaArrowRight className="ms-2" />
+                  </Link>
+                </div>
+              </Col>
+            </Row>
+          )}
+        </Container>
+      </section>
+
+      {/* ================= MORE EVENTS ================= */}
+
+      {remainingEvents.length > 0 && (
+        <section className="py-5 bg-white">
+          <Container>
+            <div className="mb-4">
+              <span
+                className="fw-bold small text-uppercase"
+                style={{
+                  color: GOLD,
+                  letterSpacing: "2px",
+                }}
+              >
+                More Activities
+              </span>
+
+              <h2
+                className="fw-bold mt-2"
+                style={{ color: NAVY }}
+              >
+                More From Our Community
+              </h2>
+            </div>
+
+            <Row className="g-4">
+              {remainingEvents.map((event, index) => (
+                <Col lg={4} md={6} key={event.id}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 25 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="h-100"
+                  >
+                    <div
+                      className="h-100 overflow-hidden"
+                      style={{
+                        border: "1px solid #E8ECF1",
+                        borderRadius: "14px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          height: "170px",
+                          background: imageFor(event)
+                            ? `url("${imageFor(event)}") center/cover`
+                            : `linear-gradient(135deg, ${NAVY}, #315C83)`,
+                        }}
+                        className="d-flex align-items-center justify-content-center"
+                      >
+                        {!imageFor(event) && (
+                          <FaCalendarAlt
+                            style={{
+                              color: "rgba(255,255,255,0.25)",
+                              fontSize: "55px",
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <div className="p-4">
+                        <Badge
+                          style={{
+                            backgroundColor: "#EDF1F6",
+                            color: NAVY,
+                          }}
+                        >
+                          {event.category || "General"}
+                        </Badge>
+
+                        <h5
+                          className="fw-bold mt-3"
+                          style={{ color: NAVY }}
+                        >
+                          {event.title}
+                        </h5>
+
+                        <p className="small text-muted">
+                          <FaCalendarAlt
+                            className="me-2"
+                            style={{ color: GOLD }}
+                          />
+                          {event.eventDate}
+                        </p>
+
+                        <p className="small text-muted mb-0">
+                          <FaMapMarkerAlt
+                            className="me-2"
+                            style={{ color: GOLD }}
+                          />
+                          {event.location || "Location TBA"}
+                        </p>
+                      </div>
+                    </div>
                   </motion.div>
                 </Col>
               ))}
@@ -242,194 +674,46 @@ const Events = () => {
         </section>
       )}
 
-      {/* SLIDING EVENTS CARDS */}
-      <section className="py-5">
-        <Container>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-5"
-          >
-            <h2 className="display-6 fw-bold">
-              {filter === "All" ? "All Events" : `${filter} Events`}
-            </h2>
-            <p className="text-muted">
-              Swipe through our upcoming events
-            </p>
-          </motion.div>
+      {/* ================= SUBMIT EVENT CTA ================= */}
 
-          <div className="position-relative">
-            {filteredEvents.length > 3 && (
-              <>
-                <Button
-                  variant="outline-primary"
-                  className="position-absolute top-50 start-0 translate-middle-y z-index-1"
-                  style={{ left: "-20px" }}
-                  onClick={prevSlide}
-                >
-                  <FaChevronLeft />
-                </Button>
-                <Button
-                  variant="outline-primary"
-                  className="position-absolute top-50 end-0 translate-middle-y z-index-1"
-                  style={{ right: "-20px" }}
-                  onClick={nextSlide}
-                >
-                  <FaChevronRight />
-                </Button>
-              </>
-            )}
+      <section
+        className="py-5 text-white"
+        style={{
+          background: `linear-gradient(120deg, ${NAVY}, #1E4168)`,
+        }}
+      >
+        <Container className="py-3">
+          <Row className="align-items-center text-center text-lg-start">
+            <Col lg={8}>
+              <h2 className="fw-bold">
+                Have an Event to Share?
+              </h2>
 
-            <Row className="justify-content-center">
-              <AnimatePresence mode="wait">
-                {getVisibleEvents().map((event, idx) => (
-                  <Col key={event.id} lg={4} md={6} className="mb-4">
-                    <motion.div
-                      custom={1}
-                      variants={slideVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{
-                        x: { type: "spring", stiffness: 300, damping: 30 },
-                        opacity: { duration: 0.3 },
-                      }}
-                    >
-                      <Card className="h-100 shadow-sm border-0 hover-card">
-                        <Card.Body className="p-4">
-                          <Badge bg="primary" className="mb-2">
-                            {event.category || "General"}
-                          </Badge>
-                          <Card.Title className="fw-bold h5 mb-3">
-                            {event.title}
-                          </Card.Title>
-                          <div className="mb-3">
-                            <div className="text-muted small mb-1">
-                              <FaCalendar className="me-1 text-primary" />
-                              {event.eventDate}
-                            </div>
-                            <div className="text-muted small mb-1">
-                              <FaClock className="me-1 text-primary" />
-                              {event.time || "TBA"}
-                            </div>
-                            <div className="text-muted small">
-                              <FaMapMarkerAlt className="me-1 text-primary" />
-                              {event.location}
-                            </div>
-                          </div>
-                          <Card.Text className="text-muted small">
-                            {event.description || "Church event"}
-                          </Card.Text>
-                          <Button variant="outline-primary" size="sm">
-                            View Details
-                          </Button>
-                        </Card.Body>
-                      </Card>
-                    </motion.div>
-                  </Col>
-                ))}
-              </AnimatePresence>
-            </Row>
-
-            {/* Slide indicators */}
-            {totalSlides > 1 && (
-              <div className="d-flex justify-content-center gap-2 mt-3">
-                {Array.from({ length: totalSlides }).map((_, idx) => (
-                  <Button
-                    key={idx}
-                    variant={currentSlide === idx ? "primary" : "outline-primary"}
-                    size="sm"
-                    className="rounded-circle"
-                    style={{ width: "12px", height: "12px", padding: 0 }}
-                    onClick={() => setCurrentSlide(idx)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mt-4"
-          >
-            <Button variant="primary" size="lg">
-              View Full Calendar
-              <FaArrowRight className="ms-2" />
-            </Button>
-          </motion.div>
-        </Container>
-      </section>
-
-      {/* SUBMIT EVENT */}
-      <section className="py-5 bg-primary text-white">
-        <Container>
-          <motion.Row
-            initial={{ scale: 0.95, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true }}
-            className="justify-content-center text-center"
-          >
-            <Col lg={6}>
-              <h2 className="display-6 fw-bold">Submit an Event</h2>
-              <p className="text-white-50">
-                Do you have an event you'd like to share with the Archdiocese
-                community? Submit it here.
+              <p className="text-white-50 mb-0">
+                Help us keep the Archdiocese connected.
+                Share your parish, deanery or guild activities
+                with the wider community.
               </p>
-              <Button variant="light" as={Link} to="/contact" className="fw-bold">
-                Submit Event
-                <FaArrowRight className="ms-2" />
+            </Col>
+
+            <Col lg={4} className="text-lg-end mt-4 mt-lg-0">
+              <Button
+                as={Link}
+                to="/contact"
+                className="px-4 py-3 fw-bold border-0"
+                style={{
+                  backgroundColor: GOLD,
+                  color: NAVY,
+                }}
+              >
+                Submit Your Event
+                <FaExternalLinkAlt className="ms-2" />
               </Button>
             </Col>
-          </motion.Row>
+          </Row>
         </Container>
       </section>
 
-      {/* CTA SUBSCRIBE */}
-      <section className="py-5" style={{ background: "#f8f9fa" }}>
-        <Container>
-          <motion.Row
-            initial={{ y: 30, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className="justify-content-center text-center"
-          >
-            <Col lg={8}>
-              <h2 className="display-6 fw-bold text-primary">Stay Updated</h2>
-              <p className="text-muted">
-                Subscribe to our events calendar and never miss an important
-                event.
-              </p>
-              <div className="mt-4 d-flex flex-column flex-sm-row gap-2 justify-content-center">
-                <input
-                  type="email"
-                  className="form-control form-control-lg"
-                  placeholder="Enter your email"
-                  style={{ maxWidth: "350px" }}
-                />
-                <Button variant="primary" size="lg" className="fw-bold">
-                  Subscribe
-                </Button>
-              </div>
-            </Col>
-          </motion.Row>
-        </Container>
-      </section>
-
-      <style jsx>{`
-        .hover-card {
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .hover-card:hover {
-          transform: translateY(-8px);
-          box-shadow: 0 12px 30px rgba(13, 71, 161, 0.15) !important;
-        }
-        .z-index-1 {
-          z-index: 1;
-        }
-      `}</style>
     </motion.div>
   );
 };

@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +17,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,8 +30,148 @@ public class EventController {
     @Autowired
     private EventRepository eventRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ParishRepository parishRepository;
+
     private final Path uploadDirectory =
         Paths.get("uploads", "events").toAbsolutePath().normalize();
+
+    // ==========================================
+    // GET CURRENT LOGGED-IN USER
+    // ==========================================
+
+    private AppUser getCurrentUser() {
+
+        Authentication authentication =
+            SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null ||
+            !authentication.isAuthenticated() ||
+            "anonymousUser".equals(authentication.getPrincipal())) {
+
+            return null;
+        }
+
+        return userRepository
+            .findByUsername(authentication.getName())
+            .orElse(null);
+    }
+
+    // ==========================================
+    // CHECK EVENT OWNERSHIP
+    // ==========================================
+
+    private boolean canManageEvent(AppUser user, Event event) {
+
+        if (user == null || event == null) {
+            return false;
+        }
+
+        // System Admin controls ALL events
+        if ("ROLE_SYSTEM_ADMIN".equals(user.getRole())) {
+            return true;
+        }
+
+        // Parish Admin controls only their own parish events
+        if ("ROLE_ADMIN".equals(user.getRole())) {
+
+            return "PARISH".equals(event.getScope())
+                && user.getParishId() != null
+                && user.getParishId().equals(event.getParishId());
+        }
+
+        return false;
+    }
+
+    // ==========================================
+    // ASSIGN EVENT OWNERSHIP
+    // ==========================================
+
+    private String assignEventOwnership(
+        Event event,
+        Event submittedEvent,
+        AppUser user
+    ) {
+
+        if (user == null) {
+            return "User authentication failed.";
+        }
+
+        // SYSTEM ADMIN
+        // Can create or assign events to any scope.
+        if ("ROLE_SYSTEM_ADMIN".equals(user.getRole())) {
+
+            String scope = submittedEvent.getScope();
+
+            if (scope == null || scope.isBlank()) {
+                scope = "ARCHDIOCESE";
+            }
+
+            scope = scope.trim().toUpperCase(Locale.ROOT);
+
+            if ("ARCHDIOCESE".equals(scope)) {
+
+                event.setScope("ARCHDIOCESE");
+                event.setParishId(null);
+                event.setParishName(null);
+
+                return null;
+            }
+
+            if ("PARISH".equals(scope)) {
+
+                Long parishId = submittedEvent.getParishId();
+
+                if (parishId == null) {
+                    return "Please select a parish for this event.";
+                }
+
+                Optional<Parish> parish =
+                    parishRepository.findById(parishId);
+
+                if (parish.isEmpty()) {
+                    return "The selected parish could not be found.";
+                }
+
+                event.setScope("PARISH");
+                event.setParishId(parish.get().getId());
+                event.setParishName(parish.get().getName());
+
+                return null;
+            }
+
+            return "Invalid event scope.";
+        }
+
+        // PARISH ADMIN
+        // Their event always belongs to their assigned parish.
+        if ("ROLE_ADMIN".equals(user.getRole())) {
+
+            Long parishId = user.getParishId();
+
+            if (parishId == null) {
+                return "Your account has no assigned parish.";
+            }
+
+            Optional<Parish> parish =
+                parishRepository.findById(parishId);
+
+            if (parish.isEmpty()) {
+                return "Your assigned parish could not be found.";
+            }
+
+            event.setScope("PARISH");
+            event.setParishId(parish.get().getId());
+            event.setParishName(parish.get().getName());
+
+            return null;
+        }
+
+        return "You are not allowed to manage events.";
+    }
 
     // ==========================================
     // PUBLIC: GET ALL EVENTS
@@ -58,11 +201,58 @@ public class EventController {
     }
 
     // ==========================================
+    // PUBLIC: GET ARCHDIOCESE EVENTS
+    // ==========================================
+
+    @GetMapping("/archdiocese")
+    public ResponseEntity<List<Event>> getArchdioceseEvents() {
+
+        return ResponseEntity.ok(
+            eventRepository.findByScopeOrderByEventDateAsc(
+                "ARCHDIOCESE"
+            )
+        );
+    }
+
+    // ==========================================
+    // PUBLIC: GET ALL PARISH EVENTS
+    // ==========================================
+
+    @GetMapping("/parishes")
+    public ResponseEntity<List<Event>> getParishEvents() {
+
+        return ResponseEntity.ok(
+            eventRepository.findByScopeOrderByEventDateAsc(
+                "PARISH"
+            )
+        );
+    }
+
+    // ==========================================
+    // PUBLIC: GET EVENTS FOR ONE PARISH
+    // ==========================================
+
+    @GetMapping("/parish/{parishId}")
+    public ResponseEntity<List<Event>> getEventsByParish(
+        @PathVariable Long parishId
+    ) {
+
+        return ResponseEntity.ok(
+            eventRepository.findByScopeAndParishIdOrderByEventDateAsc(
+                "PARISH",
+                parishId
+            )
+        );
+    }
+
+    // ==========================================
     // PUBLIC: GET EVENT BY ID
     // ==========================================
 
     @GetMapping("/{id}")
-    public ResponseEntity<Event> getEventById(@PathVariable Long id) {
+    public ResponseEntity<Event> getEventById(
+        @PathVariable Long id
+    ) {
 
         Optional<Event> event = eventRepository.findById(id);
 
@@ -78,7 +268,7 @@ public class EventController {
         value = "/upload-image",
         consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN', 'ROLE_SYSTEM_ADMIN', 'SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_SYSTEM_ADMIN')")
     public ResponseEntity<?> uploadEventImage(
         @RequestParam("file") MultipartFile file
     ) {
@@ -151,8 +341,9 @@ public class EventController {
 
             e.printStackTrace();
 
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Failed to upload event image.");
+            return ResponseEntity.status(
+                HttpStatus.INTERNAL_SERVER_ERROR
+            ).body("Failed to upload event image.");
         }
     }
 
@@ -161,8 +352,10 @@ public class EventController {
     // ==========================================
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN', 'ROLE_SYSTEM_ADMIN', 'SYSTEM_ADMIN')")
-    public ResponseEntity<?> createEvent(@RequestBody Event event) {
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_SYSTEM_ADMIN')")
+    public ResponseEntity<?> createEvent(
+        @RequestBody Event event
+    ) {
 
         if (event.getTitle() == null ||
             event.getTitle().isBlank() ||
@@ -172,8 +365,23 @@ public class EventController {
                 .body("Event title and event date are required.");
         }
 
+        AppUser user = getCurrentUser();
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body("User authentication failed.");
+        }
+
         event.setId(null);
         event.setCreatedAt(LocalDateTime.now());
+
+        String ownershipError =
+            assignEventOwnership(event, event, user);
+
+        if (ownershipError != null) {
+            return ResponseEntity.badRequest()
+                .body(ownershipError);
+        }
 
         Event savedEvent = eventRepository.save(event);
 
@@ -186,7 +394,7 @@ public class EventController {
     // ==========================================
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN', 'ROLE_SYSTEM_ADMIN', 'SYSTEM_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_SYSTEM_ADMIN')")
     public ResponseEntity<?> updateEvent(
         @PathVariable Long id,
         @RequestBody Event updatedEvent
@@ -199,6 +407,15 @@ public class EventController {
             return ResponseEntity.notFound().build();
         }
 
+        AppUser user = getCurrentUser();
+
+        Event event = existingEvent.get();
+
+        if (!canManageEvent(user, event)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body("You cannot manage this event.");
+        }
+
         if (updatedEvent.getTitle() == null ||
             updatedEvent.getTitle().isBlank() ||
             updatedEvent.getEventDate() == null) {
@@ -207,7 +424,14 @@ public class EventController {
                 .body("Event title and event date are required.");
         }
 
-        Event event = existingEvent.get();
+        // Validate ownership changes before updating the event.
+        String ownershipError =
+            assignEventOwnership(event, updatedEvent, user);
+
+        if (ownershipError != null) {
+            return ResponseEntity.badRequest()
+                .body(ownershipError);
+        }
 
         event.setTitle(updatedEvent.getTitle());
         event.setDescription(updatedEvent.getDescription());
@@ -216,7 +440,9 @@ public class EventController {
         event.setImageUrl(updatedEvent.getImageUrl());
         event.setCategory(updatedEvent.getCategory());
 
-        return ResponseEntity.ok(eventRepository.save(event));
+        return ResponseEntity.ok(
+            eventRepository.save(event)
+        );
     }
 
     // ==========================================
@@ -224,14 +450,26 @@ public class EventController {
     // ==========================================
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN', 'ROLE_SYSTEM_ADMIN', 'SYSTEM_ADMIN')")
-    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_SYSTEM_ADMIN')")
+    public ResponseEntity<?> deleteEvent(
+        @PathVariable Long id
+    ) {
 
-        if (!eventRepository.existsById(id)) {
+        Optional<Event> existingEvent =
+            eventRepository.findById(id);
+
+        if (existingEvent.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        eventRepository.deleteById(id);
+        AppUser user = getCurrentUser();
+
+        if (!canManageEvent(user, existingEvent.get())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body("You cannot delete this event.");
+        }
+
+        eventRepository.delete(existingEvent.get());
 
         return ResponseEntity.noContent().build();
     }

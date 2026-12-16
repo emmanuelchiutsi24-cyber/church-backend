@@ -1,247 +1,225 @@
+
 import { useState } from "react";
+import axios from "axios";
 
+function Documents() {
+  const [documentData, setDocumentData] = useState({
+    title: "",
+    category: "",
+    description: "",
+    file: null,
+  });
 
-function Documents(){
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
+  const API_URL = "http://localhost:8080/api/documents/upload";
 
-const [document,setDocument]=useState({
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-title:"",
-category:"",
-description:"",
-file:null
+    setDocumentData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-});
+  const handleFileChange = (e) => {
+    setDocumentData((prev) => ({
+      ...prev,
+      file: e.target.files[0] || null,
+    }));
+  };
 
+  const submit = async (e) => {
+    e.preventDefault();
 
+    setError("");
+    setSuccess("");
 
-const submit=(e)=>{
+    if (!documentData.title.trim()) {
+      setError("Please enter the document title.");
+      return;
+    }
 
-e.preventDefault();
+    if (!documentData.category) {
+      setError("Please select a document category.");
+      return;
+    }
 
+    if (!documentData.file) {
+      setError("Please select a document to upload.");
+      return;
+    }
 
-const formData = new FormData();
+    const formData = new FormData();
 
+    formData.append("title", documentData.title);
+    formData.append("category", documentData.category);
+    formData.append("description", documentData.description);
+    formData.append("file", documentData.file);
 
-formData.append(
-"title",
-document.title
-);
+    try {
+      setLoading(true);
 
+      const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("admin_token");
 
-formData.append(
-"category",
-document.category
-);
+      const response = await axios.post(
+        API_URL,
+        formData,
+        {
+          headers: token
+            ? { Authorization: `Bearer ${token}` }
+            : {},
+        }
+      );
 
+      console.log("Document uploaded:", response.data);
 
-formData.append(
-"description",
-document.description
-);
+      setSuccess("Document uploaded successfully!");
 
+      setDocumentData({
+        title: "",
+        category: "",
+        description: "",
+        file: null,
+      });
 
-formData.append(
-"file",
-document.file
-);
+      e.target.reset();
 
+    } catch (err) {
+      console.error("Document upload error:", err);
 
+      setError(
+        err.response?.data?.message ||
+        err.response?.data ||
+        "Failed to upload document. Please try again."
+      );
 
-console.log(document);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  return (
+    <div className="container mt-4 mb-5">
 
-alert("Document uploaded successfully");
+      <h2 className="fw-bold text-primary mb-2">
+        Document Management
+      </h2>
 
+      <p className="text-muted mb-4">
+        Upload and manage parish documents.
+      </p>
 
-};
+      {error && (
+        <div className="alert alert-danger">
+          {typeof error === "string" ? error : "Upload failed. Please try again."}
+        </div>
+      )}
 
+      {success && (
+        <div className="alert alert-success">
+          {success}
+        </div>
+      )}
 
+      <div className="card shadow-sm border-0">
+        <div className="card-body p-4">
 
-return(
+          <form onSubmit={submit}>
 
+            <div className="mb-3">
+              <label className="form-label fw-semibold">
+                Document Title
+              </label>
 
-<div className="container mt-4">
+              <input
+                type="text"
+                name="title"
+                className="form-control"
+                placeholder="Example: June Parish Newsletter"
+                value={documentData.title}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
+            <div className="mb-3">
+              <label className="form-label fw-semibold">
+                Category
+              </label>
 
-<h2 className="fw-bold text-primary">
-Document Management
-</h2>
+              <select
+                name="category"
+                className="form-select"
+                value={documentData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select Category</option>
+                <option value="Newsletter">Newsletter</option>
+                <option value="Forms">Forms</option>
+                <option value="Letters">Letters</option>
+                <option value="Meeting Minutes">Meeting Minutes</option>
+                <option value="Reports">Reports</option>
+                <option value="Catechism">Catechism</option>
+                <option value="Guild Documents">Guild Documents</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
 
+            <div className="mb-3">
+              <label className="form-label fw-semibold">
+                Description
+              </label>
 
+              <textarea
+                name="description"
+                className="form-control"
+                rows="4"
+                placeholder="Describe this document"
+                value={documentData.description}
+                onChange={handleChange}
+              />
+            </div>
 
-<form onSubmit={submit}>
+            <div className="mb-4">
+              <label className="form-label fw-semibold">
+                Upload Document
+              </label>
 
+              <input
+                type="file"
+                className="form-control"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+                required
+              />
 
-<div className="mb-3">
+              <small className="text-muted">
+                Accepted formats: PDF, DOC and DOCX.
+              </small>
+            </div>
 
-<label>
-Document Title
-</label>
+            <button
+              type="submit"
+              className="btn btn-primary px-4"
+              disabled={loading}
+            >
+              {loading ? "Uploading..." : "Upload Document"}
+            </button>
 
+          </form>
 
-<input
-className="form-control"
-placeholder="Example: June Parish Newsletter"
-onChange={(e)=>
-setDocument({
-...document,
-title:e.target.value
-})
+        </div>
+      </div>
+
+    </div>
+  );
 }
-/>
-
-
-</div>
-
-
-
-
-
-
-<div className="mb-3">
-
-<label>
-Category
-</label>
-
-
-<select
-className="form-control"
-onChange={(e)=>
-setDocument({
-...document,
-category:e.target.value
-})
-}
->
-
-
-<option>
-Select Category
-</option>
-
-
-<option>
-Newsletter
-</option>
-
-
-<option>
-Forms
-</option>
-
-
-<option>
-Letters
-</option>
-
-
-<option>
-Meeting Minutes
-</option>
-
-
-<option>
-Reports
-</option>
-
-
-<option>
-Catechism
-</option>
-
-
-<option>
-Guild Documents
-</option>
-
-
-<option>
-Other
-</option>
-
-
-</select>
-
-
-</div>
-
-
-
-
-
-
-<div className="mb-3">
-
-<label>
-Description
-</label>
-
-
-<textarea
-className="form-control"
-rows="4"
-placeholder="Describe this document"
-onChange={(e)=>
-setDocument({
-...document,
-description:e.target.value
-})
-}
-/>
-
-
-</div>
-
-
-
-
-
-
-
-<div className="mb-3">
-
-<label>
-Upload Document
-</label>
-
-
-<input
-type="file"
-className="form-control"
-accept=".pdf,.doc,.docx"
-onChange={(e)=>
-setDocument({
-...document,
-file:e.target.files[0]
-})
-}
-/>
-
-
-</div>
-
-
-
-
-
-
-<button className="btn btn-primary">
-Upload Document
-</button>
-
-
-
-</form>
-
-
-</div>
-
-
-)
-
-}
-
 
 export default Documents;

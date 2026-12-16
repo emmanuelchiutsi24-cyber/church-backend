@@ -1,3 +1,4 @@
+
 package com.church.church_backend;
 
 import java.time.LocalDateTime;
@@ -32,14 +33,34 @@ public class Event {
 
     private String category;
 
+    // ARCHDIOCESE or PARISH
+    // Temporarily nullable for existing database records.
+    private String scope = "ARCHDIOCESE";
+
+    // ID of the parish organising the event
+    private Long parishId;
+
+    // Name of the organising parish
+    private String parishName;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Default No-Args Constructor required by JPA
     public Event() {
     }
 
-    // All-Args Constructor
-    public Event(Long id, String title, String description, LocalDateTime eventDate, String location, String imageUrl, String category, LocalDateTime createdAt) {
+    public Event(
+        Long id,
+        String title,
+        String description,
+        LocalDateTime eventDate,
+        String location,
+        String imageUrl,
+        String category,
+        String scope,
+        Long parishId,
+        String parishName,
+        LocalDateTime createdAt
+    ) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -47,10 +68,12 @@ public class Event {
         this.location = location;
         this.imageUrl = imageUrl;
         this.category = category;
+        this.scope = scope;
+        this.parishId = parishId;
+        this.parishName = parishName;
         this.createdAt = createdAt;
     }
 
-    // Standard Getters and Setters
     public Long getId() {
         return id;
     }
@@ -105,6 +128,30 @@ public class Event {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public String getScope() {
+        return scope;
+    }
+
+    public void setScope(String scope) {
+        this.scope = scope;
+    }
+
+    public Long getParishId() {
+        return parishId;
+    }
+
+    public void setParishId(Long parishId) {
+        this.parishId = parishId;
+    }
+
+    public String getParishName() {
+        return parishName;
+    }
+
+    public void setParishName(String parishName) {
+        this.parishName = parishName;
     }
 
     public LocalDateTime getCreatedAt() {
