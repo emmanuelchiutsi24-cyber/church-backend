@@ -17,11 +17,8 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**") // Allow CORS across all API routes
-                .allowedOrigins("*") // In development, allow any JS frontend domain
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("*")
-                .exposedHeaders("Authorization"); // Allows JS to read JWT tokens
+        // CORS is configured centrally in SecurityConfig for credentialed API requests.
+        // Intentionally no global wildcard mapping is registered here.
     }
 
     @Override

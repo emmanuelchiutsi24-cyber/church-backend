@@ -350,14 +350,17 @@ const Empty = () => (
 );
 
 // ── Main component ────────────────────────────────────────
-function Event() {
+function Event({ parishId }) {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const { data } = await axios.get(API_URL);
+        const eventsUrl = parishId
+          ? `${API_URL}/parish/${parishId}`
+          : `${API_URL}/parishes`;
+        const { data } = await axios.get(eventsUrl);
         setEvents(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Failed to load events:", error);
@@ -366,7 +369,7 @@ function Event() {
       }
     };
     fetchEvents();
-  }, []);
+  }, [parishId]);
 
   // 1. Filter out past events and 2. Sort by newest date first
   const sortedEvents = useMemo(() => {

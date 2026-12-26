@@ -20,7 +20,7 @@ import {
 } from "react-icons/fa";
 import { motion } from "framer-motion";
 
-const API_URL = "http://localhost:8080/api/events";
+const API_URL = "http://localhost:8080/api/events/archdiocese";
 
 const NAVY = "#102B50";
 const GOLD = "#C49A45";

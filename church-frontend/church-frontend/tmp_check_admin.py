@@ -1,6 +1,9 @@
-﻿import requests
+﻿import os
+import requests
 
 base = 'http://localhost:8080'
+sysadmin_username = os.environ['SYS_ADMIN_USER']
+sysadmin_password = os.environ['SYS_ADMIN_PASSWORD']
 
 reg = requests.post(base + '/api/auth/register', json={
     'username': 'parishadmin_20261106',
@@ -10,8 +13,8 @@ reg = requests.post(base + '/api/auth/register', json={
 print('REGISTER', reg.status_code, reg.text)
 
 sys_login = requests.post(base + '/api/auth/login', json={
-    'username': 'mjsysadmin',
-    'password': 'MasterSecret2026!'
+    'username': sysadmin_username,
+    'password': sysadmin_password
 })
 sys_login.raise_for_status()
 token = sys_login.json()['token']

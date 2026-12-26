@@ -24,14 +24,20 @@ public class JwtUtil {
     // Token expiration time: 24 Hours (in milliseconds)
     private final long JWT_EXPIRATION = 1000 * 60 * 60 * 24;
 
-    // Inject secret from properties, with a secure 256-bit fallback key
-    public JwtUtil(
-        @Value("${jwt.secret:YourSuperSecretKeyThatIsAtLeast32BytesLongForSecurity123!}") String secret
-    ) {
-        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    // Inject the signing secret exclusively from environment/configuration.
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        if (secret == null || secret.trim().isEmpty()) {
+            throw new IllegalStateException("JWT_SECRET must be configured");
+        }
+        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("jwt.secret must contain at least 32 bytes");
+        }
+        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
     // 1. Extract username from the token
+    @SuppressWarnings("null")
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
@@ -43,6 +49,7 @@ public class JwtUtil {
     }
 
     // 3. Extract expiration date
+    @SuppressWarnings("null")
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }

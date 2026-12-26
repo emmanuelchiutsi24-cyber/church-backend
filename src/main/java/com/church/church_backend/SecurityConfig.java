@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -19,7 +19,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true, jsr250Enabled = true)
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtRequestFilter jwtRequestFilter;
@@ -50,7 +50,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 // ─── Public reads (no auth needed) ───────────────────
-                .requestMatchers(HttpMethod.GET, "/api/members", "/api/events").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/members", "/api/events", "/api/events/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/gallery", "/api/gallery/files/**").permitAll()
 
                 // 📰 News — public reads (list, documents, images)
@@ -105,7 +105,14 @@ public class SecurityConfig {
                     .hasAuthority("ROLE_SYSTEM_ADMIN")
 
                 // ─── Files ───────────────────────────────────────────
-                .requestMatchers("/api/files/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/files/category/SecurityLog")
+                    .hasAuthority("ROLE_SYSTEM_ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/files/category/**")
+                    .permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/files/upload")
+                    .hasAnyAuthority("ROLE_ADMIN", "ROLE_SYSTEM_ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/files/**")
+                    .hasAnyAuthority("ROLE_ADMIN", "ROLE_SYSTEM_ADMIN")
 
                 // ─── System Admin only ───────────────────────────────
                 .requestMatchers("/api/auth/pending", "/api/auth/approve/**")
@@ -158,7 +165,7 @@ public class SecurityConfig {
             "http://localhost:4173"
         ));
 
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
 
         configuration.setAllowedHeaders(List.of(
             "Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"

@@ -1,3 +1,4 @@
+
 package com.church.church_backend;
 
 import java.time.LocalDateTime;
@@ -18,28 +19,50 @@ public class Leader {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Personal information
     private String name;
 
-    private String role; // e.g., Senior Pastor, Youth Dean, Elder
+    @Column(length = 150)
+    private String role;
 
-    private String deanery; // e.g., Youth Ministry, Central Deanery, Choir
+    // Organisation
+    @Column(length = 150)
+    private String deanery;
 
-    @Column(length = 2000)
+    @Column(length = 150)
+    private String parish;
+
+    @Column(length = 3000)
     private String bio;
 
+    // Leadership history
+    private Integer startYear;
+
+    private Integer endYear;
+
+    @Column(length = 30)
+    private String status = "UNCLASSIFIED";
+
+    @Column(length = 3000)
+    private String achievements;
+
+    // Profile photograph
     private String photoFileName;
 
     private String photoUrl;
 
+    // Video and sermon information
     private String videoFileName;
 
     private String videoUrl;
 
     private String sermonTitle;
 
+    // Record creation date
     private LocalDateTime createdAt;
 
-    public Leader() {}
+    public Leader() {
+    }
 
     @PrePersist
     protected void onCreate() {
@@ -47,36 +70,132 @@ public class Leader {
     }
 
     // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getDeanery() { return deanery; }
-    public void setDeanery(String deanery) { this.deanery = deanery; }
+    public String getName() {
+        return name;
+    }
 
-    public String getBio() { return bio; }
-    public void setBio(String bio) { this.bio = bio; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public String getPhotoFileName() { return photoFileName; }
-    public void setPhotoFileName(String photoFileName) { this.photoFileName = photoFileName; }
+    public String getRole() {
+        return role;
+    }
 
-    public String getPhotoUrl() { return photoUrl; }
-    public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+    public void setRole(String role) {
+        this.role = role;
+    }
 
-    public String getVideoFileName() { return videoFileName; }
-    public void setVideoFileName(String videoFileName) { this.videoFileName = videoFileName; }
+    public String getDeanery() {
+        return deanery;
+    }
 
-    public String getVideoUrl() { return videoUrl; }
-    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+    public void setDeanery(String deanery) {
+        this.deanery = deanery;
+    }
 
-    public String getSermonTitle() { return sermonTitle; }
-    public void setSermonTitle(String sermonTitle) { this.sermonTitle = sermonTitle; }
+    public String getParish() {
+        return parish;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public void setParish(String parish) {
+        this.parish = parish;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public Integer getStartYear() {
+        return startYear;
+    }
+
+    public void setStartYear(Integer startYear) {
+        this.startYear = startYear;
+    }
+
+    public Integer getEndYear() {
+        return endYear;
+    }
+
+    public void setEndYear(Integer endYear) {
+        this.endYear = endYear;
+    }
+
+    public String getStatus() {
+        return status == null ? "UNCLASSIFIED" : status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getAchievements() {
+        return achievements;
+    }
+
+    public void setAchievements(String achievements) {
+        this.achievements = achievements;
+    }
+
+    public String getPhotoFileName() {
+        return photoFileName;
+    }
+
+    public void setPhotoFileName(String photoFileName) {
+        this.photoFileName = photoFileName;
+    }
+
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
+    public String getVideoFileName() {
+        return videoFileName;
+    }
+
+    public void setVideoFileName(String videoFileName) {
+        this.videoFileName = videoFileName;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
+    }
+
+    public void setVideoUrl(String videoUrl) {
+        this.videoUrl = videoUrl;
+    }
+
+    public String getSermonTitle() {
+        return sermonTitle;
+    }
+
+    public void setSermonTitle(String sermonTitle) {
+        this.sermonTitle = sermonTitle;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

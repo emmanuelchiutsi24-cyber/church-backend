@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function EventsPreview() {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -101,12 +102,12 @@ function EventsPreview() {
 
                   <p>{event.desc}</p>
 
-                  <button
-                    type="button"
+                  <Link
+                    to="/events"
                     className="event-btn"
                   >
                     Learn More →
-                  </button>
+                  </Link>
 
                 </div>
               </div>

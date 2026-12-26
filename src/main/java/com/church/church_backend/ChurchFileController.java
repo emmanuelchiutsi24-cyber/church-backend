@@ -1,16 +1,19 @@
 package com.church.church_backend;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.Principal;
+import java.time.LocalDateTime;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,13 +25,9 @@ public class ChurchFileController {
 
     private final FileStorageService fileStorageService;
     private final ChurchFileRepository churchFileRepository;
-    private final SubDivisionRepository subDivisionRepository; // 🌟 Injected repository
+    private final SubDivisionRepository subDivisionRepository;
 
-    @Value("${app.sysadmin.password:MasterSecret2026!}")
-    private String configuredSuperAdminKey;
-
-    // Updated constructor to handle the new repository injection
-    public ChurchFileController(FileStorageService fileStorageService, 
+    public ChurchFileController(FileStorageService fileStorageService,
                                 ChurchFileRepository churchFileRepository,
                                 SubDivisionRepository subDivisionRepository) {
         this.fileStorageService = fileStorageService;
@@ -36,99 +35,98 @@ public class ChurchFileController {
         this.subDivisionRepository = subDivisionRepository;
     }
 
-    // 1. Upload files - Securely bounded by Subdivision ownership
     @PostMapping("/upload")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_SYSTEM_ADMIN')")
     public ResponseEntity<?> uploadFile(
             @RequestParam("file") MultipartFile file,
             @RequestParam("category") String category,
-            @RequestParam("subDivisionId") Long subDivisionId, // 🌟 Accept the subdivision ID
-            @RequestHeader("User-Role") String userRole,
-            Principal principal) { // 🌟 Pulls the verified username out of your JWT token
-        
-        if (!"Admin".equalsIgnoreCase(userRole) && !"SuperAdmin".equalsIgnoreCase(userRole)) {
-            return new ResponseEntity<>("Access Denied: Members cannot upload files.", HttpStatus.FORBIDDEN);
-        }
-
-        // 🌟 CROSS-POST PROTECTION RULE
-        if ("Admin".equalsIgnoreCase(userRole)) {
-            SubDivision subDivision = subDivisionRepository.findById(subDivisionId).orElse(null);
-            if (subDivision == null) {
-                return new ResponseEntity<>("Subdivision not found.", HttpStatus.NOT_FOUND);
-            }
-            
-            String currentUsername = principal.getName();
-            // If the logged-in admin username doesn't match the record owner, instantly reject it!
-            if (!subDivision.getAdmin().getUsername().equals(currentUsername)) {
-                return new ResponseEntity<>("Access Denied: You do not manage this subdivision.", HttpStatus.FORBIDDEN);
-            }
-        }
+            @RequestParam("subDivisionId") Long subDivisionId,
+            Principal principal) {
 
         if (file.isEmpty()) {
-            return new ResponseEntity<>("Please select a file to upload.", HttpStatus.BAD_REQUEST);
+            return ResponseEntity.badRequest().body("Please select a file to upload.");
+        }
+
+        SubDivision subDivision = subDivisionRepository.findById(subDivisionId).orElse(null);
+        if (subDivision == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Subdivision not found.");
+        }
+
+        boolean isSystemAdmin = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_SYSTEM_ADMIN".equals(authority.getAuthority()));
+
+        if (!isSystemAdmin && (subDivision.getAdmin() == null
+                || !subDivision.getAdmin().getUsername().equals(principal.getName()))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Access Denied: You do not manage this subdivision.");
+        }
+
+        if (!isAllowedCategory(category)) {
+            return ResponseEntity.badRequest().body("Unsupported file category.");
         }
 
         try {
             String originalFileName = file.getOriginalFilename();
-            String uniqueFileName = System.currentTimeMillis() + "_" + (originalFileName != null ? originalFileName : "unnamed");
-            
-            java.nio.file.Path targetLocation = fileStorageService.getFileStorageLocation().resolve(uniqueFileName);
-            java.nio.file.Files.copy(file.getInputStream(), targetLocation, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            String safeName = originalFileName == null
+                    ? "unnamed"
+                    : java.nio.file.Paths.get(originalFileName).getFileName().toString();
+            String uniqueFileName = System.currentTimeMillis() + "_" + safeName;
+
+            Path targetLocation = fileStorageService.getFileStorageLocation().resolve(uniqueFileName).normalize();
+            if (!targetLocation.startsWith(fileStorageService.getFileStorageLocation())) {
+                return ResponseEntity.badRequest().body("Invalid file name.");
+            }
+
+            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
             ChurchFile churchFile = new ChurchFile(
                     uniqueFileName,
                     file.getContentType(),
                     "/uploads/" + uniqueFileName,
                     category,
-                    java.time.LocalDateTime.now()
+                    LocalDateTime.now()
             );
 
-            // Note: If you want to associate the ChurchFile to the subdivision long-term in the DB,
-            // make sure to add a @ManyToOne relationship inside ChurchFile.java and call:
-            // churchFile.setSubDivision(subDivision);
-
-            ChurchFile savedFile = churchFileRepository.save(churchFile);
-            return new ResponseEntity<>(savedFile, HttpStatus.OK);
+            return ResponseEntity.ok(churchFileRepository.save(churchFile));
         } catch (Exception e) {
-            return new ResponseEntity<>("File upload failed: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("File upload failed.");
         }
     }
 
-    // 2. Fetch resources - OPEN TO ALL for bulletins/announcements, strictly locked down for Security Logs
     @GetMapping("/category/{category}")
-    public ResponseEntity<?> getFilesByCategory(
-            @PathVariable String category,
-            @RequestHeader(value = "User-Role", defaultValue = "Member") String userRole,
-            @RequestHeader(value = "SuperAdmin-Key", required = false) String superAdminKey) {
-        
+    public ResponseEntity<?> getFilesByCategory(@PathVariable String category) {
         if ("SecurityLog".equalsIgnoreCase(category)) {
-            
-            // Rule A: Check the Role
-            if (!"SuperAdmin".equalsIgnoreCase(userRole)) {
-                return new ResponseEntity<>("Access Denied: Sensitive system logs are restricted to SuperAdmins.", HttpStatus.FORBIDDEN);
-            }
-            
-            // Rule B: Match against your official sysadmin master password
-            if (superAdminKey == null || !configuredSuperAdminKey.equals(superAdminKey)) {
-                return new ResponseEntity<>("Access Denied: Invalid security clearance key signature.", HttpStatus.UNAUTHORIZED);
+            var authentication = org.springframework.security.core.context.SecurityContextHolder
+                    .getContext().getAuthentication();
+            boolean isSystemAdmin = authentication != null && authentication.getAuthorities().stream()
+                    .anyMatch(authority -> "ROLE_SYSTEM_ADMIN".equals(authority.getAuthority()));
+            if (!isSystemAdmin) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Access Denied: Sensitive system logs are restricted to System Administrators.");
             }
         }
 
         List<ChurchFile> files = churchFileRepository.findByCategoryIgnoreCase(category);
-        return new ResponseEntity<>(files, HttpStatus.OK);
+        return ResponseEntity.ok(files);
     }
 
-    // 3. Delete Endpoint (Admin and SuperAdmin access)
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteFile(@PathVariable Long id, @RequestHeader("User-Role") String userRole) {
-        if (!"Admin".equalsIgnoreCase(userRole) && !"SuperAdmin".equalsIgnoreCase(userRole)) {
-            return new ResponseEntity<>("Access Denied: Only Admins and SuperAdmins can delete files.", HttpStatus.FORBIDDEN);
-        }
-
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_SYSTEM_ADMIN')")
+    public ResponseEntity<?> deleteFile(@PathVariable Long id, Principal principal) {
         boolean isDeleted = fileStorageService.deleteFile(id);
         if (isDeleted) {
-            return new ResponseEntity<>("File removed completely.", HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("File not found.", HttpStatus.NOT_FOUND);
+            return ResponseEntity.ok("File removed completely.");
         }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("File not found.");
+    }
+
+    private boolean isAllowedCategory(String category) {
+        if (category == null) {
+            return false;
+        }
+        return List.of("Announcement", "Bulletin", "Sermon", "Document", "Image")
+                .stream().anyMatch(value -> value.equalsIgnoreCase(category.trim()));
     }
 }

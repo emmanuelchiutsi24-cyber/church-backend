@@ -36,4 +36,8 @@ uploads/
 uploads/gallery/"church.db" 
 "logs/*.log" 
 "*.db" 
-"*.log" 
+"*.log"
+
+# Local environment secrets
+.env
+.env.properties

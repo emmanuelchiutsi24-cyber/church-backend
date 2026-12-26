@@ -3,9 +3,18 @@ import { useEffect, useState } from "react";
 import BackButton from "../BackButton";
 import apiClient from "../../utils/axiosConfig";
 
+async function fetchParishEvents() {
+    const { data: profile } = await apiClient.get("/auth/me");
+    if (!profile?.parishId) {
+        throw new Error("This administrator is not assigned to a parish.");
+    }
+    const { data } = await apiClient.get(`/events/parish/${profile.parishId}`);
+    return Array.isArray(data) ? data : [];
+}
+
 function Events() {
     const [events, setEvents] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [event, setEvent] = useState({
@@ -19,18 +28,32 @@ function Events() {
 
     const loadEvents = async () => {
         try {
-            setLoading(true);
-            const { data } = await apiClient.get("/events");
-            setEvents(Array.isArray(data) ? data : []);
+            setEvents(await fetchParishEvents());
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to load events.");
+            setError(err.response?.data?.message || err.message || "Failed to load events.");
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        loadEvents();
+        let active = true;
+        fetchParishEvents()
+            .then((data) => {
+                if (active) setEvents(data);
+            })
+            .catch((err) => {
+                if (active) {
+                    setError(err.response?.data?.message || err.message || "Failed to load events.");
+                }
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
     }, []);
 
     const handleChange = (e) => {

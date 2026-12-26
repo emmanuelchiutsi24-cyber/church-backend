@@ -16,12 +16,18 @@ We have successfully engineered and verified the entire backend core:
 
 ---
 
-## 🔑 Default Master Credentials (Local Development)
-When the application boots up, a Master System Admin account is automatically seeded into the database if it doesn't already exist:
-* **Username:** `mjsysadmin`
-* **Password:** `MasterSecret2026!`
+## 🔑 System Administrator Configuration
+The Master System Administrator account is seeded only when `SYS_ADMIN_USER` and `SYS_ADMIN_PASSWORD` are configured. The application does not contain default credentials.
 
-*Note: In production environments, override these defaults by setting the `SYS_ADMIN_USER` and `SYS_ADMIN_PASSWORD` system environment variables.*
+Set these environment variables before startup:
+
+```text
+SYS_ADMIN_USER=your-system-admin-username
+SYS_ADMIN_PASSWORD=your-strong-password
+JWT_SECRET=your-random-signing-secret-at-least-32-bytes
+```
+
+Rotate every credential after a deployment or repository exposure.
 
 ---
 

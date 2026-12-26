@@ -580,7 +580,7 @@ const ParishDetails = () => {
       {/* Content sections */}
       <Container style={{ paddingBottom: 48 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <EventSection />
+          <EventSection parishId={parish.id} />
           <AnnouncementList />
           <GallerySection />
           <DocumentSection />
