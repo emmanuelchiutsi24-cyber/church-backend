@@ -52,6 +52,16 @@ public class SecurityConfig {
                 // ─── Public reads (no auth needed) ───────────────────
                 .requestMatchers(HttpMethod.GET, "/api/members", "/api/events", "/api/events/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/gallery", "/api/gallery/files/**").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                        "/api/documents/parish/**",
+                        "/api/documents/files/**")
+                    .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/documents/mine")
+                    .hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/documents/upload")
+                    .hasAuthority("ROLE_ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/documents/**")
+                    .hasAuthority("ROLE_ADMIN")
 
                 // 📰 News — public reads (list, documents, images)
                 .requestMatchers(HttpMethod.GET,
@@ -63,6 +73,7 @@ public class SecurityConfig {
                 // 👥 Leaders — public reads (list, photos, videos)   ← NEW
                 .requestMatchers(HttpMethod.GET,
                         "/api/leaders",
+                    "/api/leaders/parish/**",
                         "/api/leaders/photos/**",
                         "/api/leaders/videos/**")
                     .permitAll()
@@ -85,9 +96,12 @@ public class SecurityConfig {
                     .hasAuthority("ROLE_SYSTEM_ADMIN")
 
                 // ─── Deanery administration: system admin only ────────
+                // Parish photos may be uploaded by either the system admin or assigned parish admin.
+                .requestMatchers(HttpMethod.POST, "/api/parishes/*/upload-photo")
+                    .hasAnyAuthority("ROLE_ADMIN", "ROLE_SYSTEM_ADMIN")
                 // These write rules follow public GET rules, so only reads are public.
                 .requestMatchers(HttpMethod.POST, "/api/deaneries", "/api/deaneries/**",
-                        "/api/parishes", "/api/parishes/**", "/api/priests", "/api/priests/**")
+                        "/api/parishes", "/api/priests", "/api/priests/**")
                     .hasAuthority("ROLE_SYSTEM_ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/parishes", "/api/parishes/**")
                     .hasAnyAuthority("ROLE_SYSTEM_ADMIN", "ROLE_ADMIN")
@@ -143,6 +157,9 @@ public class SecurityConfig {
                     .hasAnyAuthority("ROLE_ADMIN", "ROLE_SYSTEM_ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/leaders/**")
                     .hasAnyAuthority("ROLE_ADMIN", "ROLE_SYSTEM_ADMIN")
+
+                // ─── Public uploaded media ───────────────────────────
+                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
 
                 // ─── Everything else ─────────────────────────────────
                 .anyRequest().authenticated()

@@ -15,7 +15,7 @@ import {
 const API_URL = "http://localhost:8080/api/gallery";
 
 const GALLERY_ENDPOINTS = {
-  GET_ALL: API_URL,
+  GET_ALL: `${API_URL}/manage`,
   UPLOAD: `${API_URL}/upload`,
   DELETE: (id) => `${API_URL}/${id}`,
   FILE: (fileName) =>

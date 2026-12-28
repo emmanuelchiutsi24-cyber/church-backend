@@ -25,6 +25,11 @@ const authHeaders = (extra = {}) => {
   };
 };
 
+const fetchAllLeaders = async () => {
+  const { data } = await axios.get(`${API_URL}/all`, authHeaders());
+  return Array.isArray(data) ? data : [];
+};
+
 // Build a full URL for backend-relative paths
 const absoluteUrl = (url) => {
   if (!url) return "";
@@ -53,8 +58,7 @@ function Leadership() {
     try {
       setLoading(true);
       setError("");
-      const { data } = await axios.get(API_URL);
-      setLeaders(Array.isArray(data) ? data : []);
+      setLeaders(await fetchAllLeaders());
     } catch (err) {
       console.error("Load leaders failed:", err);
       setError(err.response?.data?.message || "Failed to load leaders.");
@@ -63,7 +67,23 @@ function Leadership() {
     }
   };
 
-  useEffect(() => { loadLeaders(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetchAllLeaders()
+      .then((data) => {
+        if (active) setLeaders(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.response?.data?.message || "Failed to load leaders.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ── Handlers ────────────────────────────────────────
   const handleChange = (e) => {

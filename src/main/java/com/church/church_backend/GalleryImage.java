@@ -22,6 +22,11 @@ public class GalleryImage {
     private String fileUrl;
     private LocalDateTime uploadedAt;
 
+    private Long parishId;
+    private String parishName;
+    private String scope = "ARCHDIOCESE";
+    private String uploadedBy;
+
     public GalleryImage() {}
 
     public GalleryImage(String title, String fileName, String fileUrl) {
@@ -50,4 +55,16 @@ public class GalleryImage {
 
     public LocalDateTime getUploadedAt() { return uploadedAt; }
     public void setUploadedAt(LocalDateTime uploadedAt) { this.uploadedAt = uploadedAt; }
+
+    public Long getParishId() { return parishId; }
+    public void setParishId(Long parishId) { this.parishId = parishId; }
+
+    public String getParishName() { return parishName; }
+    public void setParishName(String parishName) { this.parishName = parishName; }
+
+    public String getScope() { return scope; }
+    public void setScope(String scope) { this.scope = scope; }
+
+    public String getUploadedBy() { return uploadedBy; }
+    public void setUploadedBy(String uploadedBy) { this.uploadedBy = uploadedBy; }
 }

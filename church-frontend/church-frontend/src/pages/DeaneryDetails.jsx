@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Button, Badge, Spinner, Alert, Form } from 'react-bootstrap';
 import { FaChurch, FaMapMarkerAlt, FaUsers, FaSearch } from 'react-icons/fa';
@@ -33,6 +33,13 @@ const DeaneryDetails = () => {
 
     fetchDeanery();
   }, [id]);
+
+  const getParishImageUrl = (imageUrl) => {
+    if (!imageUrl) return null;
+    return /^https?:\/\//i.test(imageUrl)
+      ? imageUrl
+      : `http://localhost:8080${imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`}`;
+  };
 
   if (loading) {
     return (
@@ -120,30 +127,49 @@ const DeaneryDetails = () => {
               <Alert variant="light" className="text-center">No parishes match this deanery search right now.</Alert>
             </Col>
           ) : (
-            filteredParishes.map((parish) => (
-              <Col key={parish.id} md={6} lg={4} className="mb-4">
-                <Card className="h-100 shadow-sm border-0">
-                  <Card.Body>
-                    <div className="d-flex align-items-center mb-3">
-                      <FaChurch className="text-warning me-3" size={22} />
-                      <div>
-                        <h5 className="mb-0 fw-bold">{parish.name}</h5>
-                        <small className="text-muted">Parish</small>
+            filteredParishes.map((parish) => {
+              const parishImageUrl = getParishImageUrl(parish.imageUrl);
+
+              return (
+                <Col key={parish.id} md={6} lg={4} className="mb-4">
+                  <Card className="h-100 shadow-sm border-0 overflow-hidden">
+                    {parishImageUrl ? (
+                      <Card.Img
+                        variant="top"
+                        src={parishImageUrl}
+                        alt={`${parish.name} church`}
+                        style={{ height: "190px", objectFit: "cover" }}
+                      />
+                    ) : (
+                      <div
+                        className="d-flex align-items-center justify-content-center bg-light"
+                        style={{ height: "190px" }}
+                      >
+                        <FaChurch className="text-warning" size={56} />
                       </div>
-                    </div>
+                    )}
+                    <Card.Body>
+                      <div className="d-flex align-items-center mb-3">
+                        <FaChurch className="text-warning me-3" size={22} />
+                        <div>
+                          <h5 className="mb-0 fw-bold">{parish.name}</h5>
+                          <small className="text-muted">Parish</small>
+                        </div>
+                      </div>
 
-                    <div className="d-flex align-items-center mb-2 text-muted small">
-                      <FaUsers className="me-2" />
-                      {deanery.name}
-                    </div>
+                      <div className="d-flex align-items-center mb-2 text-muted small">
+                        <FaUsers className="me-2" />
+                        {deanery.name}
+                      </div>
 
-                    <Button as={Link} to={`/parishes/${parish.slug}`} variant="outline-warning" size="sm">
-                      Open Parish
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))
+                      <Button as={Link} to={`/parishes/${parish.slug}`} variant="outline-warning" size="sm">
+                        Open Parish
+                      </Button>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              );
+            })
           )}
         </Row>
       </Container>

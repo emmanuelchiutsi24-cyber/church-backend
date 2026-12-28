@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import {
   Card,
@@ -15,8 +14,6 @@ import {
 } from "react-bootstrap";
 import {
   FaUsers,
-  FaCheckCircle,
-  FaTimesCircle,
   FaClock,
   FaUserCheck,
   FaUserTimes,
@@ -25,6 +22,8 @@ import {
   FaPlayCircle,
   FaShieldAlt,
   FaSyncAlt,
+  FaCheckCircle,
+  FaHistory,
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
@@ -45,6 +44,7 @@ const EMPTY_ADMIN_STATS = {
 function SuperDashboard() {
   const [loading, setLoading] = useState(true);
   const [admins, setAdmins] = useState([]);
+  const [recentActivity, setRecentActivity] = useState([]);
 
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -54,6 +54,11 @@ function SuperDashboard() {
   const [modalAction, setModalAction] = useState("");
   const [selectedAdmin, setSelectedAdmin] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
+
+  const [adminSearch, setAdminSearch] = useState("");
+  const [adminSort, setAdminSort] = useState("parish");
+  const [activityLoading, setActivityLoading] = useState(true);
+  const [activityFilter, setActivityFilter] = useState("All");
 
   const authHeaders = useCallback(() => {
     const token = localStorage.getItem("token");
@@ -119,8 +124,71 @@ function SuperDashboard() {
   );
 
   useEffect(() => {
-    loadDashboardData();
+    const timer = window.setTimeout(() => loadDashboardData(), 0);
+    return () => window.clearTimeout(timer);
   }, [loadDashboardData]);
+
+  // Load recent activity from all sections.
+  const loadRecentActivity = useCallback(async () => {
+    setActivityLoading(true);
+
+    const sections = [
+      { type: "About", url: `${API_URL}/about`, name: (item) => item.title || item.heading || item.name || "About information", date: (item) => item.updatedAt || item.createdAt || item.publishedAt, deleteUrl: (item) => `${API_URL}/about/${item.id}` },
+      { type: "Contact", url: `${API_URL}/contact`, name: (item) => item.name || item.title || item.email || "Contact entry", date: (item) => item.updatedAt || item.createdAt, deleteUrl: (item) => `${API_URL}/contact/${item.id}` },
+      { type: "Deaneries", url: `${API_URL}/deaneries`, name: (item) => item.name || "Deanery", date: (item) => item.updatedAt || item.createdAt, deleteUrl: (item) => `${API_URL}/deaneries/${item.id}` },
+      { type: "Parishes", url: `${API_URL}/parishes`, name: (item) => item.name || "Parish", date: (item) => item.updatedAt || item.createdAt, deleteUrl: (item) => `${API_URL}/parishes/${item.id}` },
+      { type: "Events", url: `${API_URL}/events`, name: (item) => item.title || "Event", date: (item) => item.createdAt || item.eventDate, deleteUrl: (item) => `${API_URL}/events/${item.id}` },
+      { type: "Gallery", url: `${API_URL}/gallery`, name: (item) => item.title || item.fileName || "Gallery image", date: (item) => item.uploadedAt || item.createdAt, deleteUrl: (item) => `${API_URL}/gallery/${item.id}` },
+      { type: "Leadership", url: `${API_URL}/leaders/all`, name: (item) => item.name || "Leader", date: (item) => item.createdAt || item.updatedAt, deleteUrl: (item) => `${API_URL}/leaders/${item.id}` },
+      { type: "Ministries", url: `${API_URL}/ministries`, name: (item) => item.name || item.title || "Ministry", date: (item) => item.updatedAt || item.createdAt, deleteUrl: (item) => `${API_URL}/ministries/${item.id}` },
+      { type: "News", url: `${API_URL}/news`, name: (item) => item.title || "News article", date: (item) => item.publishedAt || item.updatedAt || item.createdAt, deleteUrl: (item) => `${API_URL}/news/${item.id}` },
+    ];
+
+    const results = await Promise.allSettled(sections.map(async (section) => {
+      const response = await axios.get(section.url, authHeaders());
+      const records = Array.isArray(response.data) ? response.data : [];
+      return records.map((item) => ({
+        section: section.type,
+        id: item.id,
+        name: section.name(item),
+        detail: item.parishName || item.parish || item.deanery || item.scope || item.category || "",
+        addedBy: item.author || item.createdBy || item.uploadedBy || item.username || "System Administrator",
+        date: section.date(item),
+        deleteUrl: section.deleteUrl(item),
+      }));
+    }));
+
+    const activity = results
+      .filter((result) => result.status === "fulfilled")
+      .flatMap((result) => result.value)
+      .filter((item) => item.id != null);
+
+    const adminActivity = admins.map((admin) => ({
+      section: "Authentication",
+      id: admin.id,
+      name: admin.username,
+      detail: admin.parishName || admin.parish || "No parish assigned",
+      addedBy: "System Administrator",
+      date: null,
+      deleteUrl: `${ADMIN_API}/${admin.id}`,
+    }));
+
+    const combinedActivity = [...activity, ...adminActivity];
+
+    combinedActivity.sort((a, b) => {
+      const timeA = a.date ? new Date(a.date).getTime() : 0;
+      const timeB = b.date ? new Date(b.date).getTime() : 0;
+      return timeB - timeA;
+    });
+
+    setRecentActivity(combinedActivity);
+    setActivityLoading(false);
+  }, [authHeaders, admins]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => loadRecentActivity(), 0);
+    return () => window.clearTimeout(timer);
+  }, [loadRecentActivity]);
 
   // Derive statistics from the actual admin records.
   const pendingAdmins = admins.filter(
@@ -180,9 +248,8 @@ function SuperDashboard() {
           break;
 
         case "reject":
-          await axios.put(
-            `${ADMIN_API}/${admin.id}/reject`,
-            {},
+          await axios.delete(
+            `${ADMIN_API}/${admin.id}`,
             authHeaders()
           );
           break;
@@ -324,6 +391,45 @@ function SuperDashboard() {
     },
   ];
 
+  const visibleAdmins = admins
+    .filter((admin) => {
+      const query = adminSearch.trim().toLowerCase();
+      if (!query) return true;
+      const parish = (admin.parishName || admin.parish || "").toLowerCase();
+      return admin.username.toLowerCase().includes(query) || parish.includes(query);
+    })
+    .sort((a, b) => {
+      if (adminSort === "username") {
+        return (a.username || "").localeCompare(b.username || "", undefined, { sensitivity: "base" });
+      }
+      if (adminSort === "status") {
+        const statusA = a.suspended ? "Suspended" : a.approved ? "Approved" : "Pending";
+        const statusB = b.suspended ? "Suspended" : b.approved ? "Approved" : "Pending";
+        return statusA.localeCompare(statusB);
+      }
+
+      const parishA = a.parishName || a.parish || "Unassigned";
+      const parishB = b.parishName || b.parish || "Unassigned";
+      if (parishA === "Unassigned" && parishB !== "Unassigned") return 1;
+      if (parishB === "Unassigned" && parishA !== "Unassigned") return -1;
+      return parishA.localeCompare(parishB, undefined, { sensitivity: "base" });
+    });
+
+  const deleteActivity = async (item) => {
+    if (!window.confirm(`Delete this ${item.section.toLowerCase()} item: ${item.name}?`)) return;
+
+    try {
+      await axios.delete(item.deleteUrl, authHeaders());
+      setRecentActivity((current) => current.filter((entry) => !(entry.section === item.section && entry.id === item.id)));
+      showMessage(`${item.name} was deleted successfully.`, "danger");
+      await loadDashboardData(false);
+      await loadRecentActivity();
+    } catch (error) {
+      const message = error.response?.data?.message || error.response?.data?.error || "The item could not be deleted.";
+      showMessage(message, "danger");
+    }
+  };
+
   if (loading) {
     return (
       <div
@@ -462,28 +568,56 @@ function SuperDashboard() {
                   <h5 className="fw-bold mb-1" style={{ color: "#0f172a" }}>
                     Administrator Accounts
                   </h5>
+                  <small className="text-muted">
+                    Find administrators by parish or username
+                  </small>
                 </div>
 
                 <Badge bg="light" text="dark" pill>
-                  {admins.length} accounts
+                  {visibleAdmins.length} of {admins.length} accounts
                 </Badge>
+              </div>
+
+              <div className="row g-2 mt-2 mb-1">
+                <div className="col-md-7">
+                  <input
+                    type="search"
+                    className="form-control form-control-sm"
+                    placeholder="Search parish or username..."
+                    value={adminSearch}
+                    onChange={(event) => setAdminSearch(event.target.value)}
+                  />
+                </div>
+                <div className="col-md-5">
+                  <select
+                    className="form-select form-select-sm"
+                    value={adminSort}
+                    onChange={(event) => setAdminSort(event.target.value)}
+                    aria-label="Sort administrator accounts"
+                  >
+                    <option value="parish">Sort by parish</option>
+                    <option value="username">Sort by username</option>
+                    <option value="status">Sort by status</option>
+                  </select>
+                </div>
               </div>
             </Card.Header>
 
             <Card.Body className="px-2 px-md-3">
-              {admins.length > 0 ? (
+              {visibleAdmins.length > 0 ? (
                 <div className="table-responsive">
                   <Table hover className="align-middle mb-0">
                     <thead>
                       <tr className="small text-muted">
                         <th>Username</th>
+                        <th>Assigned Parish</th>
                         <th>Status</th>
                         <th className="text-end">Actions</th>
                       </tr>
                     </thead>
 
                     <tbody>
-                      {admins.map((admin) => {
+                      {visibleAdmins.map((admin) => {
                         const status = getStatus(admin);
 
                         return (
@@ -495,6 +629,12 @@ function SuperDashboard() {
                               <small className="text-muted">
                                 ID: {admin.id}
                               </small>
+                            </td>
+
+                            <td>
+                              <div className="text-muted">
+                                {admin.parishName || admin.parish || "Unassigned"}
+                              </div>
                             </td>
 
                             <td>
@@ -582,9 +722,13 @@ function SuperDashboard() {
               ) : (
                 <div className="text-center py-5">
                   <FaUsers size={35} className="text-muted mb-3" />
-                  <h6 className="fw-bold">No administrator accounts found</h6>
+                  <h6 className="fw-bold">
+                    {adminSearch ? "No matching administrators found" : "No administrator accounts found"}
+                  </h6>
                   <p className="text-muted small mb-3">
-                    The backend returned an empty admin list.
+                    {adminSearch
+                      ? "Try a different parish or username."
+                      : "The backend returned an empty admin list."}
                   </p>
                   <Button
                     variant="outline-primary"
@@ -770,6 +914,117 @@ function SuperDashboard() {
         </Col>
       </Row>
 
+      {/* Detailed cross-system activity */}
+      <Card
+        className="border-0 mt-4"
+        style={{ borderRadius: CARD_RADIUS, boxShadow: CARD_SHADOW }}
+      >
+        <Card.Header className="bg-white border-0 px-3 px-md-4 pt-4 pb-2">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div className="d-flex align-items-center gap-2">
+                <FaHistory className="text-primary" />
+                <h5 className="fw-bold mb-0" style={{ color: "#0f172a" }}>
+                  Recently Added / Updated
+                </h5>
+              </div>
+              <small className="text-muted">
+                Monitor additions across every management section
+              </small>
+            </div>
+
+            <div className="d-flex align-items-center gap-2">
+              <select
+                className="form-select form-select-sm"
+                style={{ minWidth: 150 }}
+                value={activityFilter}
+                onChange={(event) => setActivityFilter(event.target.value)}
+                aria-label="Filter recent activity"
+              >
+                {["All", "About", "Authentication", "Contact", "Deaneries", "Parishes", "Events", "Gallery", "Leadership", "Ministries", "News"].map((section) => (
+                  <option key={section} value={section}>{section}</option>
+                ))}
+              </select>
+              <Button
+                variant="light"
+                size="sm"
+                disabled={activityLoading}
+                onClick={loadRecentActivity}
+                style={{ border: "1px solid #e2e8f0" }}
+              >
+                <FaSyncAlt className="me-1" /> Refresh
+              </Button>
+            </div>
+          </div>
+        </Card.Header>
+
+        <Card.Body className="px-2 px-md-3 pb-3">
+          {activityLoading ? (
+            <div className="text-center py-5">
+              <Spinner animation="border" size="sm" variant="primary" />
+              <p className="text-muted small mt-2 mb-0">Loading system activity...</p>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <Table hover className="align-middle mb-0">
+                <thead>
+                  <tr className="small text-muted">
+                    <th>Section</th>
+                    <th>Name / Information</th>
+                    <th>Added or Updated By</th>
+                    <th>Date &amp; Time</th>
+                    <th className="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentActivity
+                    .filter((item) => activityFilter === "All" || item.section === activityFilter)
+                    .slice(0, 50)
+                    .map((item) => (
+                      <tr key={`${item.section}-${item.id}`}>
+                        <td>
+                          <Badge bg="light" text="dark" className="border px-2 py-2">
+                            {item.section}
+                          </Badge>
+                        </td>
+                        <td>
+                          <div className="fw-semibold">{item.name}</div>
+                          {item.detail && <small className="text-muted">{item.detail}</small>}
+                        </td>
+                        <td>{item.addedBy}</td>
+                        <td>
+                          <small className="text-muted">
+                            {item.date
+                              ? new Date(item.date).toLocaleString()
+                              : "Date not recorded"}
+                          </small>
+                        </td>
+                        <td className="text-end">
+                          <Button
+                            size="sm"
+                            variant="outline-danger"
+                            title={`Delete ${item.name}`}
+                            onClick={() => deleteActivity(item)}
+                          >
+                            <FaTrash />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  {!recentActivity.some((item) => activityFilter === "All" || item.section === activityFilter) && (
+                    <tr>
+                      <td colSpan="5" className="text-center py-4 text-muted">
+                        No recent activity found for this section.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </Table>
+            </div>
+          )}
+        </Card.Body>
+      </Card>
+
       {/* Confirmation modal */}
       <Modal
         show={showModal}
@@ -839,6 +1094,11 @@ function SuperDashboard() {
               <small className="d-block">
                 <strong>Status:</strong>{" "}
                 {selectedAdmin ? getStatus(selectedAdmin).label : "—"}
+              </small>
+
+              <small className="d-block mb-1">
+                <strong>Assigned Parish:</strong>{" "}
+                {selectedAdmin?.parishName || selectedAdmin?.parish || "Unassigned"}
               </small>
             </div>
           </div>

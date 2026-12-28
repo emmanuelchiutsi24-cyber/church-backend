@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Container, Row, Col, Button, Badge, Spinner } from 'react-bootstrap';
+import { Container, Button, Badge } from 'react-bootstrap';
 import {
   FaChurch,
   FaMapMarkerAlt,
@@ -10,12 +10,35 @@ import {
   FaCalendarAlt,
   FaUsers,
   FaChevronRight,
+  FaVideo,
+  FaFileAlt,
 } from 'react-icons/fa';
 import EventSection from '../components/parish/EventSection';
 import AnnouncementList from '../components/parish/AnnouncementList';
 import GallerySection from '../components/parish/GallerySection';
 import DocumentSection from '../components/parish/DocumentSection';
 import PodcastSection from '../components/parish/PodcastSection';
+
+// ── Tokens ────────────────────────────────────────────────────
+// Move these to a shared theme.css / theme.js later. Keeping them
+// here so this file is self-contained for now.
+const T = {
+  pageBg: '#f9fafb',
+  surface: '#ffffff',
+  border: '#e5e7eb',
+  borderStrong: '#d1d5db',
+  text: '#111827',
+  textMuted: '#6b7280',
+  textBody: '#4b5563',
+  accent: '#2563eb',
+  accentDark: '#1d4ed8',
+  accentSoft: '#eff6ff',
+  accentSoftAlt: '#dbeafe',
+  radiusSm: 6,
+  radiusMd: 8,
+  radiusLg: 12,
+  shadowSoft: '0 4px 14px rgba(15, 23, 42, 0.04)',
+};
 
 const normalizeSlug = (value = '') =>
   value
@@ -24,14 +47,17 @@ const normalizeSlug = (value = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-// ── Small building blocks ─────────────────────────────────────
+const leaderMediaUrl = (url) =>
+  !url ? '' : url.startsWith('http') ? url : `http://localhost:8080${url}`;
+
+// ── Primitives ────────────────────────────────────────────────
 const InfoTile = ({ icon: Icon, label, value }) => (
   <div
     style={{
-      border: '1px solid #e5e7eb',
-      borderRadius: 8,
+      border: `1px solid ${T.border}`,
+      borderRadius: T.radiusMd,
       padding: '14px 16px',
-      background: '#fff',
+      background: T.surface,
       display: 'flex',
       alignItems: 'center',
       gap: 12,
@@ -44,9 +70,9 @@ const InfoTile = ({ icon: Icon, label, value }) => (
         justifyContent: 'center',
         width: 36,
         height: 36,
-        borderRadius: 8,
-        background: '#eff6ff',
-        color: '#2563eb',
+        borderRadius: T.radiusMd,
+        background: T.accentSoft,
+        color: T.accent,
         flexShrink: 0,
       }}
     >
@@ -58,7 +84,7 @@ const InfoTile = ({ icon: Icon, label, value }) => (
           fontSize: 11,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
-          color: '#6b7280',
+          color: T.textMuted,
           fontWeight: 600,
         }}
       >
@@ -68,10 +94,11 @@ const InfoTile = ({ icon: Icon, label, value }) => (
         style={{
           fontSize: 14,
           fontWeight: 500,
-          color: '#111827',
+          color: T.text,
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
         }}
       >
         {value}
@@ -83,19 +110,19 @@ const InfoTile = ({ icon: Icon, label, value }) => (
 const Card = ({ title, children }) => (
   <section
     style={{
-      border: '1px solid #e5e7eb',
-      borderRadius: 8,
-      background: '#fff',
+      border: `1px solid ${T.border}`,
+      borderRadius: T.radiusMd,
+      background: T.surface,
       overflow: 'hidden',
     }}
   >
     <header
       style={{
-        borderBottom: '1px solid #e5e7eb',
+        borderBottom: `1px solid ${T.border}`,
         padding: '12px 20px',
         fontSize: 15,
         fontWeight: 500,
-        color: '#111827',
+        color: T.text,
       }}
     >
       {title}
@@ -104,30 +131,42 @@ const Card = ({ title, children }) => (
   </section>
 );
 
-const LeaderRow = ({ role, name, title }) => (
+const LeaderRow = ({ role, name, title, photo }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
     <span
       style={{
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 38,
-        height: 38,
+        width: 44,
+        height: 44,
         borderRadius: '50%',
-        background: '#f3f4f6',
-        color: '#6b7280',
+        background: T.accentSoft,
+        color: T.accent,
         flexShrink: 0,
+        overflow: 'hidden',
       }}
     >
-      <FaUserTie size={16} />
+      {photo ? (
+        <img
+          src={photo}
+          alt={name}
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      ) : (
+        <FaUserTie size={16} />
+      )}
     </span>
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontSize: 12, color: '#6b7280' }}>{role}</div>
+      <div style={{ fontSize: 12, color: T.textMuted }}>{role}</div>
       <div
         style={{
           fontSize: 14,
           fontWeight: 500,
-          color: '#111827',
+          color: T.text,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -135,7 +174,7 @@ const LeaderRow = ({ role, name, title }) => (
       >
         {name}
       </div>
-      {title && <div style={{ fontSize: 12, color: '#6b7280' }}>{title}</div>}
+      {title && <div style={{ fontSize: 12, color: T.textMuted }}>{title}</div>}
     </div>
   </div>
 );
@@ -144,6 +183,7 @@ const LeaderRow = ({ role, name, title }) => (
 const ParishDetails = () => {
   const { slug } = useParams();
   const [parish, setParish] = useState(null);
+  const [parishExecutives, setParishExecutives] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -214,27 +254,42 @@ const ParishDetails = () => {
     };
   }, [slug]);
 
+  useEffect(() => {
+    if (!parish?.id) return undefined;
+
+    let active = true;
+    fetch(`http://localhost:8080/api/leaders/parish/${parish.id}`)
+      .then((response) => {
+        if (!response.ok) throw new Error('Failed to load parish executives');
+        return response.json();
+      })
+      .then((data) => {
+        if (active) setParishExecutives(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        console.error(err);
+        if (active) setParishExecutives([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [parish?.id]);
+
   // ── Loading ────────────────────────────────────────────────
   if (loading) {
     return (
-      <div style={{ background: '#f9fafb', minHeight: '100vh' }}>
-        <div style={{ background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
+      <div style={{ background: T.pageBg, minHeight: '100vh' }}>
+        <div style={{ background: T.surface, borderBottom: `1px solid ${T.border}` }}>
           <Container style={{ padding: '32px 16px' }}>
-            <div
-              style={{
-                height: 14,
-                width: 180,
-                background: '#e5e7eb',
-                borderRadius: 4,
-              }}
-            />
+            <div style={{ height: 14, width: 180, background: T.border, borderRadius: 4 }} />
             <div
               style={{
                 height: 32,
                 width: '60%',
                 maxWidth: 420,
-                background: '#e5e7eb',
-                borderRadius: 6,
+                background: T.border,
+                borderRadius: T.radiusSm,
                 marginTop: 14,
               }}
             />
@@ -250,30 +305,31 @@ const ParishDetails = () => {
             />
           </Container>
         </div>
-        <Container
-          style={{
-            display: 'grid',
-            gap: 16,
-            gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)',
-            padding: '32px 16px',
-          }}
-        >
+        <Container style={{ padding: '32px 16px' }}>
           <div
             style={{
-              height: 260,
-              border: '1px solid #e5e7eb',
-              borderRadius: 8,
-              background: '#fff',
+              display: 'grid',
+              gap: 16,
+              gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)',
             }}
-          />
-          <div
-            style={{
-              height: 260,
-              border: '1px solid #e5e7eb',
-              borderRadius: 8,
-              background: '#fff',
-            }}
-          />
+          >
+            <div
+              style={{
+                height: 260,
+                border: `1px solid ${T.border}`,
+                borderRadius: T.radiusMd,
+                background: T.surface,
+              }}
+            />
+            <div
+              style={{
+                height: 260,
+                border: `1px solid ${T.border}`,
+                borderRadius: T.radiusMd,
+                background: T.surface,
+              }}
+            />
+          </div>
         </Container>
       </div>
     );
@@ -299,7 +355,7 @@ const ParishDetails = () => {
             height: 56,
             borderRadius: '50%',
             background: '#f3f4f6',
-            color: '#6b7280',
+            color: T.textMuted,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -307,17 +363,10 @@ const ParishDetails = () => {
         >
           <FaChurch size={24} />
         </span>
-        <h1
-          style={{
-            fontSize: 22,
-            fontWeight: 500,
-            color: '#111827',
-            marginTop: 16,
-          }}
-        >
+        <h1 style={{ fontSize: 22, fontWeight: 500, color: T.text, marginTop: 16 }}>
           {error || 'Parish not found'}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: 14, marginTop: 4 }}>
+        <p style={{ color: T.textMuted, fontSize: 14, marginTop: 4 }}>
           We couldn't find this parish. It may have been moved or removed.
         </p>
         <Button
@@ -325,9 +374,9 @@ const ParishDetails = () => {
           to="/deaneries"
           style={{
             marginTop: 24,
-            background: '#2563eb',
+            background: T.accent,
             border: 'none',
-            borderRadius: 6,
+            borderRadius: T.radiusSm,
             padding: '8px 16px',
             fontSize: 14,
             fontWeight: 500,
@@ -343,14 +392,20 @@ const ParishDetails = () => {
     ? `${parish.name} is part of the ${parish.deanery.name} deanery and serves the local Catholic community in ${parish.deanery.territory || 'the area'}.`
     : 'This parish is part of the Archdiocese of Harare and serves the local Catholic community.';
 
-  // ── Page ───────────────────────────────────────────────────
+  const priestPhoto = leaderMediaUrl(
+    parish.parishPriest?.photoUrl ||
+      (parish.parishPriest?.photoFileName
+        ? `/api/leaders/photos/${parish.parishPriest.photoFileName}`
+        : ''),
+  );
+
   return (
-    <div style={{ background: '#f9fafb', minHeight: '100vh' }}>
-      {/* Top utility bar with breadcrumb */}
+    <div style={{ background: T.pageBg, minHeight: '100vh' }}>
+      {/* Slim sticky bar: breadcrumb + compact call on mobile */}
       <div
         style={{
-          background: '#fff',
-          borderBottom: '1px solid #e5e7eb',
+          background: T.surface,
+          borderBottom: `1px solid ${T.border}`,
           position: 'sticky',
           top: 0,
           zIndex: 20,
@@ -361,7 +416,7 @@ const ParishDetails = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '10px 16px',
+            padding: '8px 16px',
             gap: 12,
           }}
         >
@@ -371,24 +426,21 @@ const ParishDetails = () => {
               alignItems: 'center',
               gap: 6,
               fontSize: 13,
-              color: '#6b7280',
+              color: T.textMuted,
               minWidth: 0,
             }}
           >
-            <Link to="/" style={{ color: '#6b7280', textDecoration: 'none' }}>
+            <Link to="/" style={{ color: T.textMuted, textDecoration: 'none' }}>
               Home
             </Link>
-            <FaChevronRight size={10} color="#d1d5db" />
-            <Link
-              to="/deaneries"
-              style={{ color: '#6b7280', textDecoration: 'none' }}
-            >
+            <FaChevronRight size={10} color={T.borderStrong} />
+            <Link to="/deaneries" style={{ color: T.textMuted, textDecoration: 'none' }}>
               Deaneries
             </Link>
-            <FaChevronRight size={10} color="#d1d5db" />
+            <FaChevronRight size={10} color={T.borderStrong} />
             <span
               style={{
-                color: '#111827',
+                color: T.text,
                 fontWeight: 500,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -399,191 +451,465 @@ const ParishDetails = () => {
             </span>
           </nav>
 
-          <div style={{ display: 'flex', gap: 8 }}>
-            <a
-              href={`tel:${parish.phone || ''}`}
-              style={{
-                border: '1px solid #d1d5db',
-                background: '#fff',
-                color: '#374151',
-                borderRadius: 6,
-                padding: '6px 12px',
-                fontSize: 13,
-                fontWeight: 500,
-                textDecoration: 'none',
-              }}
-            >
-              Call
-            </a>
-            <a
-              href={`mailto:${parish.email || ''}`}
-              style={{
-                background: '#2563eb',
-                color: '#fff',
-                borderRadius: 6,
-                padding: '6px 12px',
-                fontSize: 13,
-                fontWeight: 500,
-                textDecoration: 'none',
-              }}
-            >
-              Email parish
-            </a>
-          </div>
+          <a
+            href={`tel:${parish.phone || ''}`}
+            style={{
+              border: `1px solid ${T.borderStrong}`,
+              background: T.surface,
+              color: '#374151',
+              borderRadius: T.radiusSm,
+              padding: '5px 12px',
+              fontSize: 13,
+              fontWeight: 500,
+              textDecoration: 'none',
+              flexShrink: 0,
+            }}
+          >
+            <FaPhone size={11} style={{ marginRight: 6 }} />
+            Call
+          </a>
         </Container>
       </div>
 
-      {/* Page header */}
-      <div style={{ background: '#fff', borderBottom: '1px solid #e5e7eb' }}>
+      {/* Hero */}
+      <div style={{ background: T.surface, borderBottom: `1px solid ${T.border}` }}>
         <Container style={{ padding: '32px 16px' }}>
-          <Badge
+          <div
             style={{
-              background: '#eff6ff',
-              color: '#1d4ed8',
-              fontWeight: 500,
-              fontSize: 12,
-              padding: '5px 10px',
-              borderRadius: 6,
-            }}
-          >
-            {parish.deanery?.name || 'Deanery pending'}
-          </Badge>
-          <h1
-            style={{
-              fontSize: 32,
-              fontWeight: 400,
-              letterSpacing: '-0.02em',
-              color: '#111827',
-              marginTop: 12,
-              marginBottom: 6,
-            }}
-          >
-            {parish.name}
-          </h1>
-          <p
-            style={{
-              display: 'flex',
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) auto',
+              gap: 24,
               alignItems: 'center',
-              gap: 6,
-              color: '#6b7280',
-              fontSize: 14,
-              margin: 0,
             }}
           >
-            <FaMapMarkerAlt size={13} />
-            {parish.address || 'Location not provided'}
-          </p>
+            <div style={{ minWidth: 0 }}>
+              <Badge
+                style={{
+                  background: T.accentSoft,
+                  color: T.accentDark,
+                  fontWeight: 500,
+                  fontSize: 12,
+                  padding: '5px 10px',
+                  borderRadius: T.radiusSm,
+                }}
+              >
+                {parish.deanery?.name || 'Deanery pending'}
+              </Badge>
+              <h1
+                style={{
+                  fontSize: 32,
+                  fontWeight: 400,
+                  letterSpacing: '-0.02em',
+                  color: T.text,
+                  marginTop: 12,
+                  marginBottom: 6,
+                }}
+              >
+                {parish.name}
+              </h1>
+              <p
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  color: T.textMuted,
+                  fontSize: 14,
+                  margin: '0 0 18px',
+                }}
+              >
+                <FaMapMarkerAlt size={13} />
+                {parish.address || 'Location not provided'}
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a
+                  href={`mailto:${parish.email || ''}`}
+                  style={{
+                    background: T.accent,
+                    color: '#fff',
+                    borderRadius: T.radiusSm,
+                    padding: '8px 16px',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <FaEnvelope size={12} style={{ marginRight: 7 }} />
+                  Email parish
+                </a>
+                <a
+                  href={`tel:${parish.phone || ''}`}
+                  style={{
+                    border: `1px solid ${T.borderStrong}`,
+                    background: T.surface,
+                    color: '#374151',
+                    borderRadius: T.radiusSm,
+                    padding: '8px 16px',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <FaPhone size={12} style={{ marginRight: 7 }} />
+                  Call
+                </a>
+              </div>
+            </div>
+
+            {priestPhoto && (
+              <div
+                style={{
+                  width: 112,
+                  height: 112,
+                  borderRadius: '50%',
+                  overflow: 'hidden',
+                  border: `1px solid ${T.border}`,
+                  background: T.accentSoft,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: T.accent,
+                }}
+              >
+                <img
+                  src={priestPhoto}
+                  alt={parish.parishPriest?.name || 'Parish priest'}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
+            )}
+          </div>
         </Container>
       </div>
 
       {/* Main grid */}
       <Container style={{ padding: '24px 16px' }}>
-        <Row className="g-3">
-          <Col lg={8}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <Card title="About the parish">
-                <p
-                  style={{
-                    color: '#4b5563',
-                    fontSize: 14,
-                    lineHeight: 1.6,
-                    marginTop: 0,
-                    marginBottom: 16,
-                  }}
-                >
-                  {parishDescription}
-                </p>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                    gap: 12,
-                  }}
-                >
-                  <InfoTile
-                    icon={FaMapMarkerAlt}
-                    label="Address"
-                    value={parish.address || 'Not available'}
-                  />
-                  <InfoTile
-                    icon={FaCalendarAlt}
-                    label="Established"
-                    value={parish.yearEstablished || 'Not available'}
-                  />
-                  <InfoTile
-                    icon={FaUsers}
-                    label="Catholics"
-                    value={parish.catholicCount ?? 0}
-                  />
-                </div>
-              </Card>
-            </div>
-          </Col>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)',
+            gap: 16,
+            alignItems: 'start',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+            <Card title="About the parish">
+              <p
+                style={{
+                  color: T.textBody,
+                  fontSize: 15,
+                  lineHeight: 1.6,
+                  marginTop: 0,
+                  marginBottom: 16,
+                }}
+              >
+                {parishDescription}
+              </p>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                  gap: 12,
+                }}
+              >
+                <InfoTile
+                  icon={FaMapMarkerAlt}
+                  label="Address"
+                  value={parish.address || 'Not available'}
+                />
+                <InfoTile
+                  icon={FaCalendarAlt}
+                  label="Established"
+                  value={parish.yearEstablished || 'Not available'}
+                />
+                <InfoTile
+                  icon={FaUsers}
+                  label="Catholics"
+                  value={
+                    parish.catholicCount == null
+                      ? 'Not available'
+                      : parish.catholicCount
+                  }
+                />
+              </div>
+            </Card>
+          </div>
 
-          <Col lg={4}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <Card title="Leadership">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+            <Card title="Leadership">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <LeaderRow
+                  role="Parish priest"
+                  name={parish.parishPriest?.name || 'Not assigned'}
+                  title={parish.parishPriest?.title}
+                  photo={priestPhoto}
+                />
+                {parish.assistantPriest && (
                   <LeaderRow
-                    role="Parish priest"
-                    name={parish.parishPriest?.name || 'Not assigned'}
-                    title={parish.parishPriest?.title}
+                    role="Assistant priest"
+                    name={parish.assistantPriest.name}
+                    title={parish.assistantPriest.title}
+                    photo={leaderMediaUrl(
+                      parish.assistantPriest.photoUrl ||
+                        (parish.assistantPriest.photoFileName
+                          ? `/api/leaders/photos/${parish.assistantPriest.photoFileName}`
+                          : ''),
+                    )}
                   />
-                  {parish.assistantPriest && (
-                    <LeaderRow
-                      role="Assistant priest"
-                      name={parish.assistantPriest.name}
-                      title={parish.assistantPriest.title}
-                    />
-                  )}
-                </div>
-              </Card>
+                )}
+              </div>
+            </Card>
 
-              <Card title="Contact">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <a
-                    href={`tel:${parish.phone || ''}`}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      color: '#1d4ed8',
-                      fontSize: 14,
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <FaPhone size={13} />
-                    {parish.phone || 'Phone not available'}
-                  </a>
-                  <a
-                    href={`mailto:${parish.email || ''}`}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      color: '#1d4ed8',
-                      fontSize: 14,
-                      textDecoration: 'none',
-                      wordBreak: 'break-all',
-                    }}
-                  >
-                    <FaEnvelope size={13} style={{ flexShrink: 0 }} />
-                    {parish.email || 'Email not available'}
-                  </a>
-                </div>
-              </Card>
-            </div>
-          </Col>
-        </Row>
+            <Card title="Contact">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <a
+                  href={`tel:${parish.phone || ''}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    color: T.accentDark,
+                    fontSize: 14,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <FaPhone size={13} />
+                  {parish.phone || 'Phone not available'}
+                </a>
+                <a
+                  href={`mailto:${parish.email || ''}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    color: T.accentDark,
+                    fontSize: 14,
+                    textDecoration: 'none',
+                    wordBreak: 'break-all',
+                  }}
+                >
+                  <FaEnvelope size={13} style={{ flexShrink: 0 }} />
+                  {parish.email || 'Email not available'}
+                </a>
+              </div>
+            </Card>
+          </div>
+        </div>
       </Container>
 
       {/* Content sections */}
       <Container style={{ paddingBottom: 48 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <section
+            aria-labelledby="parish-executive-title"
+            style={{
+              border: `1px solid ${T.border}`,
+              borderRadius: T.radiusLg,
+              background: T.surface,
+              padding: 24,
+              boxShadow: T.shadowSoft,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: 16,
+                flexWrap: 'wrap',
+                marginBottom: 20,
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    color: T.accent,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    marginBottom: 5,
+                  }}
+                >
+                  Serving our community
+                </div>
+                <h2
+                  id="parish-executive-title"
+                  style={{ color: T.text, fontSize: 24, fontWeight: 600, margin: 0 }}
+                >
+                  Parish Executive
+                </h2>
+                <p style={{ color: T.textMuted, fontSize: 14, margin: '6px 0 0' }}>
+                  Meet the people supporting the life and ministries of {parish.name}.
+                </p>
+              </div>
+              <span
+                style={{
+                  background: T.accentSoft,
+                  borderRadius: 20,
+                  color: T.accentDark,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  padding: '6px 12px',
+                }}
+              >
+                {parishExecutives.length}{' '}
+                {parishExecutives.length === 1 ? 'Member' : 'Members'}
+              </span>
+            </div>
+
+            {parishExecutives.length === 0 ? (
+              <div
+                style={{
+                  border: `1px dashed ${T.borderStrong}`,
+                  borderRadius: 10,
+                  color: T.textMuted,
+                  padding: '28px 16px',
+                  textAlign: 'center',
+                  fontSize: 14,
+                }}
+              >
+                Parish executive members will appear here when published.
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                  gap: 16,
+                }}
+              >
+                {parishExecutives.map((executive) => {
+                  const photo = leaderMediaUrl(
+                    executive.photoUrl ||
+                      (executive.photoFileName
+                        ? `/api/leaders/photos/${executive.photoFileName}`
+                        : ''),
+                  );
+
+                  return (
+                    <article
+                      key={executive.id}
+                      style={{
+                        border: `1px solid ${T.border}`,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        background: T.surface,
+                      }}
+                    >
+                      <div
+                        style={{
+                          height: 190,
+                          background: `linear-gradient(135deg, ${T.accentSoft}, ${T.accentSoftAlt})`,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#60a5fa',
+                          position: 'relative',
+                        }}
+                      >
+                        <FaUserTie size={52} />
+                        {photo && (
+                          <img
+                            src={photo}
+                            alt={executive.name}
+                            onError={(event) => {
+                              event.currentTarget.style.display = 'none';
+                            }}
+                            style={{
+                              position: 'absolute',
+                              inset: 0,
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                            }}
+                          />
+                        )}
+                      </div>
+                      <div style={{ padding: 18 }}>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            background: T.accentSoft,
+                            borderRadius: 20,
+                            color: T.accentDark,
+                            fontSize: 11,
+                            fontWeight: 600,
+                            padding: '5px 10px',
+                            marginBottom: 10,
+                          }}
+                        >
+                          {executive.role || 'Parish Executive'}
+                        </span>
+                        <h3
+                          style={{
+                            color: T.text,
+                            fontSize: 18,
+                            fontWeight: 600,
+                            margin: '0 0 6px',
+                          }}
+                        >
+                          {executive.name}
+                        </h3>
+                        {executive.deanery && (
+                          <p style={{ color: T.textMuted, fontSize: 13, margin: '0 0 10px' }}>
+                            {executive.deanery}
+                          </p>
+                        )}
+                        {executive.bio && (
+                          <p
+                            style={{
+                              color: T.textBody,
+                              fontSize: 13,
+                              lineHeight: 1.6,
+                              margin: '0 0 10px',
+                            }}
+                          >
+                            {executive.bio}
+                          </p>
+                        )}
+                        {executive.sermonTitle && (
+                          <p
+                            style={{
+                              color: T.accentDark,
+                              fontSize: 13,
+                              fontWeight: 600,
+                              margin: '0 0 10px',
+                            }}
+                          >
+                            <FaFileAlt style={{ marginRight: 6 }} />
+                            {executive.sermonTitle}
+                          </p>
+                        )}
+                        {executive.videoUrl && (
+                          <a
+                            href={leaderMediaUrl(executive.videoUrl)}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{
+                              color: T.accentDark,
+                              fontSize: 13,
+                              fontWeight: 600,
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <FaVideo style={{ marginRight: 6 }} />
+                            Watch video
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
           <EventSection parishId={parish.id} />
           <AnnouncementList />
           <GallerySection />
-          <DocumentSection />
+          <DocumentSection key={parish.id} parishId={parish.id} />
           <PodcastSection />
         </div>
       </Container>

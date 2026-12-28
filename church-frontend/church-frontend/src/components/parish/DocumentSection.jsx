@@ -10,7 +10,7 @@ import {
   FaExternalLinkAlt,
 } from "react-icons/fa";
 
-const API_URL = "http://localhost:8080/api/news";
+const API_URL = "http://localhost:8080/api/documents";
 
 const buildFileUrl = (raw) => {
   if (!raw) return null;
@@ -137,9 +137,15 @@ const DocumentRow = ({ doc }) => {
             margin: 0,
           }}
         >
-          {t.label}
+          {doc.category || t.label}
+          {` · ${t.label}`}
           {published ? ` · ${published}` : ""}
         </p>
+        {doc.description && (
+          <p style={{ fontSize: 13, color: "#6b6a5c", margin: "6px 0 0" }}>
+            {doc.description}
+          </p>
+        )}
       </div>
 
       {/* CTA */}
@@ -250,27 +256,30 @@ const Skeleton = () => (
 );
 
 // ── Main component ────────────────────────────────────────
-function DocumentSection() {
+function DocumentSection({ parishId }) {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!parishId) return undefined;
+
+    let active = true;
     const loadDocuments = async () => {
       try {
-        const { data } = await axios.get(API_URL);
-        const docs = Array.isArray(data)
-          ? data.filter((item) => item.documentUrl)
-          : [];
-        setDocuments(docs);
+        const { data } = await axios.get(`${API_URL}/parish/${parishId}`);
+        if (active) setDocuments(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Failed to load documents:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadDocuments();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [parishId]);
 
   return (
     <section

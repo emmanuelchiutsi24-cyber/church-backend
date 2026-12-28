@@ -23,6 +23,8 @@ function ParishProfile() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
 
   useEffect(() => {
     const fetchParishProfile = async () => {
@@ -75,6 +77,29 @@ function ParishProfile() {
     }));
   };
 
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    setMessage("");
+    setError("");
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Parish photo must be smaller than 5MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -87,18 +112,39 @@ function ParishProfile() {
 
     try {
       setSaving(true);
-      const payload = { ...parish };
+      const token = localStorage.getItem("token");
+
+      let uploadedImageUrl = parish.imageUrl; // Preserve the current image URL
+
+      if (photoFile) {
+        const photoForm = new FormData();
+        photoForm.append("file", photoFile);
+        const uploadRes = await axios.post(
+          `${API_URL}/${parishId}/upload-photo`,
+          photoForm,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+        uploadedImageUrl = uploadRes.data.imageUrl; // Use the newly uploaded image URL
+      }
+
+      const payload = { ...parish, imageUrl: uploadedImageUrl };
       if (payload.deaneryId === "") delete payload.deaneryId;
       if (payload.yearEstablished === "") delete payload.yearEstablished;
       if (payload.catholicCount === "") delete payload.catholicCount;
 
-      const token = localStorage.getItem("token");
       await axios.put(`${API_URL}/${parishId}`, payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
       setMessage("Parish profile saved successfully.");
       localStorage.setItem("parishName", parish.name);
+      setPhotoFile(null);
+      setPhotoPreview("");
     } catch (err) {
       console.error(err);
       if (err.response?.data?.error) {
@@ -191,16 +237,6 @@ function ParishProfile() {
             </div>
 
             <div className="col-md-6">
-              <label className="form-label">Image URL</label>
-              <input
-                className="form-control mb-3"
-                name="imageUrl"
-                value={parish.imageUrl}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="col-md-6">
               <label className="form-label">Facebook Page URL</label>
               <input
                 className="form-control mb-3"
@@ -220,6 +256,27 @@ function ParishProfile() {
                 value={parish.catholicCount}
                 onChange={handleChange}
               />
+            </div>
+
+            <div className="col-md-6">
+              <label className="form-label">Parish Church Photo</label>
+              <input
+                type="file"
+                className="form-control mb-2"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoChange}
+              />
+              <div className="small text-muted mb-2">JPG, PNG or WEBP, up to 5MB</div>
+              {(photoPreview || parish.imageUrl) && (
+                <div className="border rounded p-2 text-center bg-light">
+                  <img
+                    src={photoPreview || (parish.imageUrl.startsWith("http") ? parish.imageUrl : `http://localhost:8080${parish.imageUrl}`)}
+                    alt="Parish church"
+                    className="img-thumbnail"
+                    style={{ maxHeight: "220px", width: "100%", objectFit: "cover" }}
+                  />
+                </div>
+              )}
             </div>
           </div>
 

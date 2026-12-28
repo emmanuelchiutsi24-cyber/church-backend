@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface LeaderRepository extends JpaRepository<Leader, Long> {
     List<Leader> findByDeaneryIgnoreCase(String deanery);
+    List<Leader> findByScope(String scope);
+    List<Leader> findByScopeAndParishIgnoreCase(String scope, String parish);
 }

@@ -1,4 +1,4 @@
- package com.church.church_backend;
+package com.church.church_backend;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,23 +27,36 @@ public class GalleryService {
     }
 
     public List<GalleryImage> getAllImages() {
-        return galleryRepository.findAll();
+        return galleryRepository.findAll().stream()
+                .filter(image -> !"PARISH".equals(image.getScope()))
+                .sorted((a, b) -> {
+                    if (a.getUploadedAt() == null) return 1;
+                    if (b.getUploadedAt() == null) return -1;
+                    return b.getUploadedAt().compareTo(a.getUploadedAt());
+                })
+                .toList();
     }
 
-    public GalleryImage uploadImage(String title, MultipartFile file) {
+    public List<GalleryImage> getParishImages(Long parishId) {
+        return galleryRepository.findByScopeAndParishIdOrderByUploadedAtDesc("PARISH", parishId);
+    }
+
+    public GalleryImage uploadImage(String title, MultipartFile file, String scope,
+                                    Long parishId, String parishName, String uploadedBy) {
         try {
             // Generate unique filename to prevent overwriting existing files
             String originalFileName = file.getOriginalFilename();
-            String uniqueFileName = UUID.randomUUID().toString() + "_" + originalFileName;
+            String uniqueFileName = UUID.randomUUID().toString() + "_" + (originalFileName == null ? "image" : originalFileName);
 
             // Copy file to target location
             Path targetLocation = this.fileStorageLocation.resolve(uniqueFileName);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
-            // Construct public URL path
-            String fileUrl = "/api/gallery/files/" + uniqueFileName;
-
-            GalleryImage image = new GalleryImage(title, uniqueFileName, fileUrl);
+            GalleryImage image = new GalleryImage(title, uniqueFileName, "/api/gallery/files/" + uniqueFileName);
+            image.setScope(scope);
+            image.setParishId(parishId);
+            image.setParishName(parishName);
+            image.setUploadedBy(uploadedBy);
             return galleryRepository.save(image);
         } catch (IOException e) {
             throw new RuntimeException("Could not store file. Please try again!", e);

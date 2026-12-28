@@ -32,6 +32,14 @@ public class LeaderService {
         return leaderRepository.findAll();
     }
 
+    public List<Leader> getPublicLeaders() {
+        return leaderRepository.findByScope("ARCHDIOCESE");
+    }
+
+    public List<Leader> getLeadersForParish(String parish) {
+        return leaderRepository.findByScopeAndParishIgnoreCase("PARISH", parish);
+    }
+
     public Leader getLeaderById(Long id) {
         return leaderRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Leader not found with id: " + id));

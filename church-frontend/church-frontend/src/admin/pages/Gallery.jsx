@@ -12,7 +12,7 @@ function Gallery() {
 
     const loadGallery = async () => {
         try {
-            const { data } = await apiClient.get("/gallery");
+            const { data } = await apiClient.get("/gallery/manage");
             setImages(Array.isArray(data) ? data : []);
         } catch (err) {
             setError(err.response?.data?.message || "Failed to load gallery.");

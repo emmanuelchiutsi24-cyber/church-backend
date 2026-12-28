@@ -212,14 +212,17 @@ const Skeleton = () => (
 );
 
 // ── Main component ────────────────────────────────────────
-function GallerySection() {
+function GallerySection({ parishId }) {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadImages = async () => {
       try {
-        const { data } = await axios.get(API_URL);
+        const url = parishId
+          ? `${API_URL}?parishId=${encodeURIComponent(parishId)}`
+          : API_URL;
+        const { data } = await axios.get(url);
         setImages(Array.isArray(data) ? data.slice(0, 9) : []);
       } catch (error) {
         console.error("Failed to load gallery images:", error);
@@ -229,7 +232,7 @@ function GallerySection() {
     };
 
     loadImages();
-  }, []);
+  }, [parishId]);
 
   return (
     <section

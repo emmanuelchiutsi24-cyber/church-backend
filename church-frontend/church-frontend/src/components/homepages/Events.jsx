@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
 import {
@@ -77,8 +76,12 @@ const Events = () => {
     .filter((event) => event.id !== featuredEvent?.id)
     .slice(3);
 
-  const imageFor = (event) =>
-    event?.imageUrl || event?.image || null;
+  const imageFor = (event) => {
+    const imageUrl = event?.imageUrl || event?.image;
+    if (!imageUrl) return null;
+    if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+    return `http://localhost:8080${imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`}`;
+  };
 
   if (loading) {
     return (

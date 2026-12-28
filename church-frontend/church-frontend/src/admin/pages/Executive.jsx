@@ -2,6 +2,11 @@
 import BackButton from "../BackButton";
 import apiClient from "../../utils/axiosConfig";
 
+const fetchParishLeaders = async () => {
+    const { data } = await apiClient.get("/leaders/parish");
+    return Array.isArray(data) ? data : [];
+};
+
 function Executive() {
     const [member, setMember] = useState({
         name: "",
@@ -19,15 +24,25 @@ function Executive() {
 
     const loadLeaders = async () => {
         try {
-            const { data } = await apiClient.get("/leaders");
-            setLeaders(Array.isArray(data) ? data : []);
+            setLeaders(await fetchParishLeaders());
         } catch (err) {
             setError(err.response?.data?.message || "Failed to load leadership data.");
         }
     };
 
     useEffect(() => {
-        loadLeaders();
+        let active = true;
+        fetchParishLeaders()
+            .then((data) => {
+                if (active) setLeaders(data);
+            })
+            .catch((err) => {
+                if (active) setError(err.response?.data?.message || "Failed to load leadership data.");
+            });
+
+        return () => {
+            active = false;
+        };
     }, []);
 
     const submit = async (e) => {

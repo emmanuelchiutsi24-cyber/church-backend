@@ -1,4 +1,3 @@
-
 package com.church.church_backend;
 
 import java.text.Normalizer;
@@ -363,6 +362,7 @@ public class DeaneryController {
         result.put("id", parish.getId());
         result.put("name", parish.getName());
         result.put("slug", parish.getSlug());
+        result.put("imageUrl", parish.getImageUrl());
 
         return result;
     }

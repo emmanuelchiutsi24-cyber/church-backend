@@ -32,6 +32,9 @@ public class Leader {
     @Column(length = 150)
     private String parish;
 
+    @Column(length = 30)
+    private String scope = "ARCHDIOCESE";
+
     @Column(length = 3000)
     private String bio;
 
@@ -109,6 +112,14 @@ public class Leader {
 
     public void setParish(String parish) {
         this.parish = parish;
+    }
+
+    public String getScope() {
+        return scope;
+    }
+
+    public void setScope(String scope) {
+        this.scope = scope;
     }
 
     public String getBio() {
