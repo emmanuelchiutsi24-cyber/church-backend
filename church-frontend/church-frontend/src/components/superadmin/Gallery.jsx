@@ -80,7 +80,8 @@ function Gallery() {
       setLoadingGallery(true);
 
       const response = await axios.get(
-        GALLERY_ENDPOINTS.GET_ALL
+        GALLERY_ENDPOINTS.GET_ALL,
+        getAuthConfig()
       );
 
       console.log("Gallery response:", response.data);

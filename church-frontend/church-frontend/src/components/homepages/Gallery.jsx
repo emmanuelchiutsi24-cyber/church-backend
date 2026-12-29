@@ -218,7 +218,7 @@ function Gallery() {
               {filteredImages.map((image, index) => (
                 <motion.button
                   layout
-                  key={image.id || image.imageUrl || index}
+                  key={image.id || image.fileUrl || image.imageUrl || index}
                   className="gallery-item"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -228,7 +228,7 @@ function Gallery() {
                   aria-label={`View ${image.title || "gallery photo"}`}
                 >
                   <img
-                    src={getImageUrl(image.imageUrl || image.url)}
+                    src={getImageUrl(image.fileUrl || image.imageUrl || image.url)}
                     alt={image.title || "Guild memory"}
                     loading="lazy"
                   />

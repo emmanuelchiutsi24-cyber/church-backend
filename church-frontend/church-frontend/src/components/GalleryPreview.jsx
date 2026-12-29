@@ -1,13 +1,21 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const API_BASE_URL = "http://localhost:8080/api/gallery";
+const IMAGE_BASE_URL = "http://localhost:8080";
 
 function GalleryPreview() {
   const [images, setImages] = useState([]);
   const navigate = useNavigate();
+
+  const getImageUrl = (image) => {
+    const url = image.fileUrl || image.imageUrl || image.url;
+    if (!url) return "";
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    return `${IMAGE_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  };
 
   useEffect(() => {
     axios
@@ -47,7 +55,7 @@ function GalleryPreview() {
             <div key={image.id || i} className="col-md-4">
               <div className="gallery-card">
                 <img
-                  src={image.imageUrl || image.url}
+                  src={getImageUrl(image)}
                   alt={image.title}
                   onError={(e) => {
                     e.target.style.display = "none";
