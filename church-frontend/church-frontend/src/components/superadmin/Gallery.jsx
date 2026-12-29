@@ -392,6 +392,13 @@ function Gallery() {
       return item.fileUrl;
     }
 
+    // GalleryImage returns fileUrl as a relative path.
+    if (item.fileUrl) {
+      return item.fileUrl.startsWith("http://") || item.fileUrl.startsWith("https://")
+        ? item.fileUrl
+        : `http://localhost:8080${item.fileUrl.startsWith("/") ? "" : "/"}${item.fileUrl}`;
+    }
+
     // Backend returns filename
     if (item.fileName) {
       return GALLERY_ENDPOINTS.FILE(

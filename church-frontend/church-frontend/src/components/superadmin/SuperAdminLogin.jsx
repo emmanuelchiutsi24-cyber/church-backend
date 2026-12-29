@@ -43,9 +43,13 @@ function SuperAdminLogin() {
         password: form.password,
       });
 
-      localStorage.setItem("token", response.data.token);
+      if (response.data?.role !== "ROLE_SYSTEM_ADMIN") {
+        setError("This account does not have System Administrator privileges.");
+        return;
+      }
 
-      navigate("/superadmin/dashboard");
+      localStorage.setItem("token", response.data.token);
+      navigate("/superadmin/dashboard", { replace: true });
     } catch (err) {
       setError(
         err.response?.data || "Invalid username or password."

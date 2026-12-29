@@ -312,7 +312,7 @@ function Gallery() {
             >
               <img
                 src={getImageUrl(
-                  selectedImage.imageUrl || selectedImage.url
+                  selectedImage.fileUrl || selectedImage.imageUrl || selectedImage.url
                 )}
                 alt={selectedImage.title || "Guild memory"}
               />

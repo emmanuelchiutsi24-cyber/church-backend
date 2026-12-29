@@ -42,6 +42,7 @@ import Documents from "./admin/pages/Documents";
 
 // ================= SUPER ADMIN =================
 import SuperAdminLayout from "./components/superadmin/SuperAdminLayout";
+import ProtectedSuperAdminRoute from "./components/superadmin/ProtectedSuperAdminRoute";
 import SuperAdminLogin from "./components/superadmin/SuperAdminLogin";
 import SuperDashboard from "./components/superadmin/SuperDashboard";
 import About from "./components/superadmin/About";
@@ -107,7 +108,7 @@ function App() {
       {/* ================= SUPER ADMIN ================= */}
       <Route path="/superadmin/login" element={<SuperAdminLogin />} />
       
-      <Route path="/superadmin" element={<SuperAdminLayout />}>
+      <Route path="/superadmin" element={<ProtectedSuperAdminRoute><SuperAdminLayout /></ProtectedSuperAdminRoute>}>
         <Route index element={<SuperDashboard />} />
         <Route path="dashboard" element={<SuperDashboard />} />
         <Route path="about" element={<About />} />
